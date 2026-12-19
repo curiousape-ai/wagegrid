@@ -834,9 +834,11 @@ class Site:
     def build_about(self) -> None:
         retrieved = self.source.get("retrieved", "")
         method = self.source.get("method", "BLS OEWS")
+        crumbs, crumb_ld = self.crumbs([("/", "Home"), ("/about/", "About")])
         body = f"""
 <div class="wrap">
   <header class="page-head">
+    {crumbs}
     <p class="kicker">Methodology</p>
     <h1>About WageGrid: source and suppressions</h1>
     <p class="lede">A static slice of BLS OEWS {PERIOD} for three metros and 25 occupations. Built to be cited, regenerated, and taken down if it does not earn attention.</p>
@@ -872,6 +874,7 @@ class Site:
             "about/index.html",
             f"{SITE_URL}/about/",
             current="about",
+            json_ld=[crumb_ld],
         )
 
     def build_metro_index(self) -> None:
