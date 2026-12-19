@@ -7,6 +7,7 @@ import argparse
 import html
 import json
 import os
+import re
 import shutil
 import sys
 from datetime import date
@@ -328,10 +329,23 @@ def col_th(label: str, numeric: bool = False) -> str:
     return f'<th{klass} scope="col">{label}</th>'
 
 
+CAPTION_RE = re.compile(r"<caption>(.*?)</caption>", re.S)
+
+
 def table_wrap(table: str, label: str) -> str:
+    match = CAPTION_RE.search(table)
+    caption_html = ""
+    if match:
+        caption_html = f'<p class="table-caption">{match.group(1)}</p>'
+        table = CAPTION_RE.sub(
+            f'<caption class="sr-only">{match.group(1)}</caption>',
+            table,
+            count=1,
+        )
     return (
+        f'<figure class="table-figure">{caption_html}'
         f'<div class="table-wrap" tabindex="0" role="region" aria-label="{e(label)}">'
-        f"{table}</div>"
+        f"{table}</div></figure>"
     )
 
 
@@ -712,7 +726,7 @@ class Site:
       <nav class="nav" aria-label="Primary">{"".join(nav)}</nav>
     </div>
   </header>
-  <main id="content">
+  <main id="content" tabindex="-1">
     {body}
   </main>
   <footer class="site-footer">

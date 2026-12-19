@@ -22,7 +22,8 @@ class HtmlPolishTests(unittest.TestCase):
         html = (
             DIST / "metros" / "seattle-tacoma-bellevue-wa" / "registered-nurses" / "index.html"
         ).read_text(encoding="utf-8")
-        self.assertIn("<caption>", html)
+        self.assertIn('class="table-caption"', html)
+        self.assertIn("<caption", html)
         self.assertIn('scope="col"', html)
         self.assertIn('scope="row"', html)
         self.assertIn('class="table-wrap"', html)
@@ -37,6 +38,7 @@ class HtmlPolishTests(unittest.TestCase):
         self.assertIn('aria-current="page">Software developers', html)
         self.assertIn('href="/metros/">Metros', html)
         self.assertIn("$134,120", html)
+        self.assertIn('id="content" tabindex="-1"', html)
 
     def test_home_has_website_json_ld_and_published_metro_card_medians(self) -> None:
         html = (DIST / "index.html").read_text(encoding="utf-8")
