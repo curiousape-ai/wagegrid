@@ -1015,7 +1015,15 @@ class Site:
             f"metros/{metro['slug']}/index.html",
             f"{SITE_URL}/metros/{metro['slug']}/",
             current="metros",
-            json_ld=[crumb_ld, faq_ld(faqs)],
+            json_ld=[
+                crumb_ld,
+                faq_ld(faqs),
+                dataset_ld(
+                    f"OEWS {PERIOD} occupational wages in {metro['name']}",
+                    f"BLS OEWS {PERIOD} wage and employment estimates for {len(self.occupations)} occupations in {metro['name']}.",
+                    f"{SITE_URL}/metros/{metro['slug']}/",
+                ),
+            ],
         )
 
     def occ_compare_table(self, occ: dict) -> tuple[str, dict | None, list]:
@@ -1135,7 +1143,15 @@ class Site:
             f"occupations/{occ['slug']}/index.html",
             f"{SITE_URL}/occupations/{occ['slug']}/",
             current="occupations",
-            json_ld=[crumb_ld, faq_ld(faqs)],
+            json_ld=[
+                crumb_ld,
+                faq_ld(faqs),
+                dataset_ld(
+                    f"OEWS {PERIOD} {occ['title']} wages in Austin, Chicago, and Seattle",
+                    f"BLS OEWS {PERIOD} {occ['title']} wage and employment estimates for Austin, Chicago, and Seattle.",
+                    f"{SITE_URL}/occupations/{occ['slug']}/",
+                ),
+            ],
         )
 
     def build_pair(self, metro: dict, occ: dict) -> None:
@@ -1267,7 +1283,15 @@ class Site:
             f"BLS OEWS {PERIOD} wages for {occ['title']} in {metro['name']}. Official estimates only.",
             f"metros/{metro['slug']}/{occ['slug']}/index.html",
             f"{SITE_URL}/metros/{metro['slug']}/{occ['slug']}/",
-            json_ld=[crumb_ld, faq_ld(faqs)],
+            json_ld=[
+                crumb_ld,
+                faq_ld(faqs),
+                dataset_ld(
+                    f"OEWS {PERIOD} {occ['title']} wages in {metro['name']}",
+                    f"BLS OEWS {PERIOD} wage and employment estimates for {occ['title']} in {metro['name']}.",
+                    f"{SITE_URL}/metros/{metro['slug']}/{occ['slug']}/",
+                ),
+            ],
         )
 
     def build_robots(self) -> None:
@@ -1413,6 +1437,34 @@ Full occupation list: {SITE_URL}/occupations/
         assert_unique_titles(DIST)
         print(f"Built {html_pages} HTML pages into {DIST}")
         return html_pages
+
+
+def dataset_ld(name: str, description: str, url: str) -> dict:
+    return {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": name,
+        "description": description,
+        "url": url,
+        "creator": {
+            "@type": "Organization",
+            "name": "U.S. Bureau of Labor Statistics",
+            "url": BLS_OES,
+        },
+        "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
+        "license": "https://www.usa.gov/government-works",
+        "temporalCoverage": "2025-05",
+        "isBasedOn": BLS_OES,
+        "citation": CITATION,
+        "variableMeasured": [
+            "employment",
+            "hourly mean wage",
+            "hourly median wage",
+            "annual mean wage",
+            "annual median wage",
+            "location quotient",
+        ],
+    }
 
 
 def faq_ld(faqs: list[dict]) -> dict:
