@@ -49,6 +49,14 @@ a:hover {
   color: var(--ink);
 }
 
+a:focus-visible,
+summary:focus-visible,
+.card:focus-visible,
+.table-wrap:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .skip {
   position: absolute;
   left: 0.8rem;
@@ -252,11 +260,6 @@ h1 {
   -webkit-overflow-scrolling: touch;
   border: 1px solid var(--rule);
   background: var(--paper-2);
-}
-
-.table-wrap:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
 }
 
 table {
