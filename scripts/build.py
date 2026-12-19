@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+import argparse
 import html
 import json
 import os
 import shutil
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -43,7 +45,12 @@ RELATED_GROUPS = (
 
 
 def load_json(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+    if not path.is_file():
+        raise SystemExit(f"Missing required file: {path}")
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"Invalid JSON in {path}: {exc}") from exc
 
 
 def e(value: object) -> str:
@@ -1398,7 +1405,31 @@ def assert_unique_titles(dist: Path) -> None:
         titles[title] = rel
 
 
-def main() -> int:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Build the WageGrid static site from catalogs and the OEWS seed.")
+    parser.add_argument(
+        "--site-url",
+        default=None,
+        help="Canonical origin. Defaults to WAGEGRID_SITE_URL or https://wagegrid.pages.dev.",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    global SITE_URL
+    if args.site_url:
+        SITE_URL = args.site_url.rstrip("/")
+    for required in (
+        CATALOG / "metros.json",
+        CATALOG / "occupations.json",
+        DATA / "oews-may2025-seed.json",
+        SRC_STATIC / "styles.css",
+        SRC_STATIC / "favicon.svg",
+    ):
+        if not required.is_file():
+            print(f"Missing required file: {required}", file=sys.stderr)
+            return 1
     site = Site()
     site.build()
     return 0
