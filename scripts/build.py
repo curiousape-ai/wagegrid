@@ -3,10 +3,13 @@
 
 from __future__ import annotations
 
+import argparse
 import html
 import json
 import os
+import re
 import shutil
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -29,7 +32,6 @@ ADVICE = (
     "They are not legal, career, or hiring advice."
 )
 # Catalog order, not a search ranking or invented volume.
-LLMS_OCCUPATION_HUBS = 8
 
 RELATED_GROUPS = (
     ("15-1252", "15-2051", "15-1254", "27-1024"),
@@ -43,7 +45,12 @@ RELATED_GROUPS = (
 
 
 def load_json(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+    if not path.is_file():
+        raise SystemExit(f"Missing required file: {path}")
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"Invalid JSON in {path}: {exc}") from exc
 
 
 def e(value: object) -> str:
@@ -317,6 +324,31 @@ def occupation_faqs(occ: dict, scored: list[tuple[object, dict, dict]]) -> list[
         }
     )
     return faqs
+def col_th(label: str, numeric: bool = False) -> str:
+    klass = ' class="num"' if numeric else ""
+    return f'<th{klass} scope="col">{label}</th>'
+
+
+CAPTION_RE = re.compile(r"<caption>(.*?)</caption>", re.S)
+
+
+def table_wrap(table: str, label: str) -> str:
+    match = CAPTION_RE.search(table)
+    caption_html = ""
+    if match:
+        caption_html = f'<p class="table-caption">{match.group(1)}</p>'
+        table = CAPTION_RE.sub(
+            f'<caption class="sr-only">{match.group(1)}</caption>',
+            table,
+            count=1,
+        )
+    return (
+        f'<figure class="table-figure">{caption_html}'
+        f'<div class="table-wrap" tabindex="0" role="region" aria-label="{e(label)}">'
+        f"{table}</div></figure>"
+    )
+
+
 def source_line() -> str:
     return (
         '<p class="source-line">'
@@ -405,10 +437,39 @@ class Site:
         self.metro_by_slug = {m["slug"]: m for m in self.metros}
         self.occ_by_slug = {o["slug"]: o for o in self.occupations}
         self.pages: list[str] = []
-        self.today = date.today().isoformat()
+        retrieved = str(self.source.get("retrieved") or "").strip()
+        self.lastmod = retrieved if retrieved else date.today().isoformat()
+        self.require_complete_seed()
+
+    def require_complete_seed(self) -> None:
+        missing = [
+            f"{metro['area_code']}/{occ['soc']}"
+            for metro in self.metros
+            for occ in self.occupations
+            if (metro["area_code"], occ["soc"]) not in self.rows
+        ]
+        extra = [
+            f"{area}/{soc}"
+            for area, soc in self.rows
+            if area not in {m["area_code"] for m in self.metros}
+            or soc not in {o["soc"] for o in self.occupations}
+        ]
+        if missing or extra:
+            details = []
+            if missing:
+                details.append("missing " + ", ".join(missing))
+            if extra:
+                details.append("unexpected " + ", ".join(extra))
+            raise SystemExit("Seed does not match catalogs: " + "; ".join(details))
 
     def row(self, metro: dict, occ: dict) -> dict:
-        return self.rows[(metro["area_code"], occ["soc"])]
+        key = (metro["area_code"], occ["soc"])
+        try:
+            return self.rows[key]
+        except KeyError as exc:
+            raise SystemExit(
+                f"No OEWS observation for area {metro['area_code']} SOC {occ['soc']}"
+            ) from exc
 
     def related_occs(self, occ: dict) -> list[dict]:
         group = next((g for g in RELATED_GROUPS if occ["soc"] in g), ())
@@ -596,13 +657,13 @@ class Site:
             advice_faq(),
         ]
 
-    def write(self, rel: str, content: str) -> None:
+    def write(self, rel: str, content: str, *, index: bool = True) -> None:
         path = DIST / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         if rel.endswith(".html"):
             content = "\n".join(line.rstrip() for line in content.split("\n"))
         path.write_text(content, encoding="utf-8")
-        if rel.endswith(".html"):
+        if index and rel.endswith(".html"):
             url = "/" if rel == "index.html" else "/" + rel.replace("index.html", "")
             self.pages.append(url)
 
@@ -615,6 +676,7 @@ class Site:
         canonical: str,
         current: str | None = None,
         json_ld: list[dict] | None = None,
+        index: bool = True,
     ) -> None:
         crumbs_current = current or ""
         nav = []
@@ -638,6 +700,14 @@ class Site:
   <title>{e(title)}</title>
   <meta name="description" content="{e(description)}">
   <link rel="canonical" href="{e(canonical)}">
+  <meta property="og:site_name" content="{SITE_NAME}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{e(title)}">
+  <meta property="og:description" content="{e(description)}">
+  <meta property="og:url" content="{e(canonical)}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{e(title)}">
+  <meta name="twitter:description" content="{e(description)}">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -656,7 +726,7 @@ class Site:
       <nav class="nav" aria-label="Primary">{"".join(nav)}</nav>
     </div>
   </header>
-  <main id="content">
+  <main id="content" tabindex="-1">
     {body}
   </main>
   <footer class="site-footer">
@@ -668,7 +738,7 @@ class Site:
 </body>
 </html>
 """
-        self.write(path, doc)
+        self.write(path, doc, index=index)
 
     def ad_slot(self) -> str:
         return """
@@ -696,8 +766,14 @@ class Site:
             "@type": "BreadcrumbList",
             "itemListElement": [],
         }
+        last = len(items)
         for i, (href, label) in enumerate(items, start=1):
-            parts.append(f'<a href="{e(href)}">{e(label)}</a>' if href else e(label))
+            if i == last:
+                parts.append(f'<span aria-current="page">{e(label)}</span>')
+            elif href:
+                parts.append(f'<a href="{e(href)}">{e(label)}</a>')
+            else:
+                parts.append(e(label))
             crumb_ld["itemListElement"].append(
                 {
                     "@type": "ListItem",
@@ -709,11 +785,13 @@ class Site:
         return '<nav class="crumbs" aria-label="Breadcrumb">' + " / ".join(parts) + "</nav>", crumb_ld
 
     def build_home(self) -> None:
+        featured = self.featured_occupation()
         metro_cards = "".join(
             f"""<a class="card" href="/metros/{e(m['slug'])}/">
               <h2>{e(m['short_name'])}</h2>
               <p>{e(m['name'])}</p>
               <p>OEWS area {e(m['area_code'])}</p>
+              <p>{e(self.median_card_line(self.row(m, featured)))} for {e(featured['short_title'])}</p>
             </a>"""
             for m in self.metros
         )
@@ -753,15 +831,30 @@ class Site:
             "index.html",
             f"{SITE_URL}/",
             current="home",
-            json_ld=[faq_ld(faqs)],
+            json_ld=[
+                {
+                    "@context": "https://schema.org",
+                    "@type": "WebSite",
+                    "name": SITE_NAME,
+                    "url": f"{SITE_URL}/",
+                    "description": (
+                        f"Official BLS OEWS {PERIOD} wages for {len(self.occupations)} occupations "
+                        "in Austin, Chicago, and Seattle."
+                    ),
+                    "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
+                },
+                faq_ld(faqs),
+            ],
         )
 
     def build_about(self) -> None:
         retrieved = self.source.get("retrieved", "")
         method = self.source.get("method", "BLS OEWS")
+        crumbs, crumb_ld = self.crumbs([("/", "Home"), ("/about/", "About")])
         body = f"""
 <div class="wrap">
   <header class="page-head">
+    {crumbs}
     <p class="kicker">Methodology</p>
     <h1>About WageGrid: source and suppressions</h1>
     <p class="lede">A static slice of BLS OEWS {PERIOD} for three metros and 25 occupations. Built to be cited, regenerated, and taken down if it does not earn attention.</p>
@@ -797,6 +890,34 @@ class Site:
             "about/index.html",
             f"{SITE_URL}/about/",
             current="about",
+            json_ld=[crumb_ld],
+        )
+
+    def build_not_found(self) -> None:
+        body = """
+<div class="wrap">
+  <header class="page-head">
+    <p class="kicker">404</p>
+    <h1>That WageGrid page is not in this slice</h1>
+    <p class="lede">This site covers Austin, Chicago, and Seattle × 25 occupations from BLS OEWS May 2025. Open a hub below, or start from the home page.</p>
+  </header>
+  <section class="section">
+    <ul class="occ-list">
+      <li><a href="/">Home</a></li>
+      <li><a href="/metros/">Metros</a></li>
+      <li><a href="/occupations/">Occupations</a></li>
+      <li><a href="/about/">About / methodology</a></li>
+    </ul>
+  </section>
+</div>
+"""
+        self.page(
+            f"Page not found — {SITE_NAME}",
+            body,
+            "This WageGrid URL is not in the Austin, Chicago, and Seattle OEWS May 2025 slice.",
+            "404.html",
+            f"{SITE_URL}/404.html",
+            index=False,
         )
 
     def build_metro_index(self) -> None:
@@ -890,27 +1011,30 @@ class Site:
             href = f"/metros/{metro['slug']}/{occ['slug']}/"
             rows.append(
                 f"""<tr>
-                  <td><a href="{e(href)}">{e(occ['short_title'])}</a></td>
+                  <th scope="row"><a href="{e(href)}">{e(occ['short_title'])}</a></th>
                   <td class="num">{count(obs.get('employment'))}</td>
                   <td class="num">{money_hour(obs.get('hourly_median'))}</td>
                   <td class="num">{money_year(obs.get('annual_median'))}</td>
                   <td class="num">{money_year(obs.get('annual_mean'))}</td>
                 </tr>"""
             )
-        return f"""
+        caption = f"OEWS {PERIOD} wages for occupations in {metro['name']}"
+        table = f"""
 <table>
+  <caption>{e(caption)}</caption>
   <thead>
     <tr>
-      <th>Occupation</th>
-      <th class="num">Employment</th>
-      <th class="num">Hourly median</th>
-      <th class="num">Annual median</th>
-      <th class="num">Annual mean</th>
+      {col_th("Occupation")}
+      {col_th("Employment", True)}
+      {col_th("Hourly median", True)}
+      {col_th("Annual median", True)}
+      {col_th("Annual mean", True)}
     </tr>
   </thead>
   <tbody>{"".join(rows)}</tbody>
 </table>
 """
+        return table_wrap(table, caption)
 
     def build_metro(self, metro: dict) -> None:
         others = "".join(
@@ -950,7 +1074,15 @@ class Site:
             f"metros/{metro['slug']}/index.html",
             f"{SITE_URL}/metros/{metro['slug']}/",
             current="metros",
-            json_ld=[crumb_ld, faq_ld(faqs)],
+            json_ld=[
+                crumb_ld,
+                faq_ld(faqs),
+                dataset_ld(
+                    f"OEWS {PERIOD} occupational wages in {metro['name']}",
+                    f"BLS OEWS {PERIOD} wage and employment estimates for {len(self.occupations)} occupations in {metro['name']}.",
+                    f"{SITE_URL}/metros/{metro['slug']}/",
+                ),
+            ],
         )
 
     def occ_compare_table(self, occ: dict) -> tuple[str, dict | None, list]:
@@ -981,7 +1113,7 @@ class Site:
             )
             rows.append(
                 f"""<tr{klass}>
-                  <td><a href="{e(href)}">{e(metro['short_name'])}</a><div class="muted">{e(metro['name'])}</div></td>
+                  <th scope="row"><a href="{e(href)}">{e(metro['short_name'])}</a><div class="muted">{e(metro['name'])}</div></th>
                   <td class="num">{count(obs.get('employment'))}</td>
                   {hourly_cell}
                   <td class="num">{money_year(obs.get('annual_median'))}</td>
@@ -990,23 +1122,26 @@ class Site:
                   <td class="num">{ratio(obs.get('location_quotient'))}</td>
                 </tr>"""
             )
-        hourly_head = '<th class="num">Hourly median</th>' if show_hourly else ""
+        hourly_head = col_th("Hourly median", True) if show_hourly else ""
+        caption = f"OEWS {PERIOD} {occ['title']} wages in Austin, Chicago, and Seattle"
         table = f"""
 <table>
+  <caption>{e(caption)}</caption>
   <thead>
     <tr>
-      <th>Metro</th>
-      <th class="num">Employment</th>
+      {col_th("Metro")}
+      {col_th("Employment", True)}
       {hourly_head}
-      <th class="num">Annual median</th>
-      <th class="num">Annual mean</th>
-      <th class="num">vs highest median</th>
-      <th class="num">LQ</th>
+      {col_th("Annual median", True)}
+      {col_th("Annual mean", True)}
+      {col_th("vs highest median", True)}
+      {col_th("LQ", True)}
     </tr>
   </thead>
   <tbody>{"".join(rows)}</tbody>
 </table>
 """
+        table = table_wrap(table, caption)
         winner = next((m for m in self.metros if m["area_code"] == best), None)
         return table, winner, scored
 
@@ -1067,7 +1202,15 @@ class Site:
             f"occupations/{occ['slug']}/index.html",
             f"{SITE_URL}/occupations/{occ['slug']}/",
             current="occupations",
-            json_ld=[crumb_ld, faq_ld(faqs)],
+            json_ld=[
+                crumb_ld,
+                faq_ld(faqs),
+                dataset_ld(
+                    f"OEWS {PERIOD} {occ['title']} wages in Austin, Chicago, and Seattle",
+                    f"BLS OEWS {PERIOD} {occ['title']} wage and employment estimates for Austin, Chicago, and Seattle.",
+                    f"{SITE_URL}/occupations/{occ['slug']}/",
+                ),
+            ],
         )
 
     def build_pair(self, metro: dict, occ: dict) -> None:
@@ -1076,6 +1219,7 @@ class Site:
         crumbs, crumb_ld = self.crumbs(
             [
                 ("/", "Home"),
+                ("/metros/", "Metros"),
                 (f"/metros/{metro['slug']}/", metro["short_name"]),
                 (f"/metros/{metro['slug']}/{occ['slug']}/", occ["short_title"]),
             ]
@@ -1107,7 +1251,7 @@ class Site:
             )
             compare_rows.append(
                 f"""<tr>
-                  <td>{link}</td>
+                  <th scope="row">{link}</th>
                   {hourly_cell}
                   <td class="num">{money_year(other_obs.get('annual_median'))}</td>
                   <td class="num">{money_year(other_obs.get('annual_mean'))}</td>
@@ -1116,7 +1260,7 @@ class Site:
                   <td class="num">{ratio(other_obs.get('location_quotient'))}</td>
                 </tr>"""
             )
-        hourly_head = '<th class="num">Hourly median</th>' if not only_annual else ""
+        hourly_head = col_th("Hourly median", True) if not only_annual else ""
         related_occs = self.related_occs(occ)
         related = "".join(
             f'''<li><a class="card" href="/metros/{e(metro["slug"])}/{e(o["slug"])}/">
@@ -1165,20 +1309,21 @@ class Site:
   </section>
   <section class="section">
     <h2>Same occupation, other metros</h2>
-    <table>
+    {table_wrap(f'''<table>
+      <caption>OEWS {PERIOD} {e(occ['title'])} wages compared with {e(metro['short_name'])}</caption>
       <thead>
         <tr>
-          <th>Metro</th>
+          {col_th("Metro")}
           {hourly_head}
-          <th class="num">Annual median</th>
-          <th class="num">Annual mean</th>
-          <th class="num">vs {e(metro['short_name'])} median</th>
-          <th class="num">Employment</th>
-          <th class="num">LQ</th>
+          {col_th("Annual median", True)}
+          {col_th("Annual mean", True)}
+          {col_th(f"vs {e(metro['short_name'])} median", True)}
+          {col_th("Employment", True)}
+          {col_th("LQ", True)}
         </tr>
       </thead>
       <tbody>{"".join(compare_rows)}</tbody>
-    </table>
+    </table>''', f"OEWS {PERIOD} {occ['title']} wages compared with {metro['short_name']}")}
     <p class="muted">The vs column is the other metro’s published annual median minus {e(metro['short_name'])}’s. It stays blank if either median is unpublished.</p>
     <ul class="related related--after">{other_metros}</ul>
   </section>
@@ -1197,7 +1342,15 @@ class Site:
             f"BLS OEWS {PERIOD} wages for {occ['title']} in {metro['name']}. Official estimates only.",
             f"metros/{metro['slug']}/{occ['slug']}/index.html",
             f"{SITE_URL}/metros/{metro['slug']}/{occ['slug']}/",
-            json_ld=[crumb_ld, faq_ld(faqs)],
+            json_ld=[
+                crumb_ld,
+                faq_ld(faqs),
+                dataset_ld(
+                    f"OEWS {PERIOD} {occ['title']} wages in {metro['name']}",
+                    f"BLS OEWS {PERIOD} wage and employment estimates for {occ['title']} in {metro['name']}.",
+                    f"{SITE_URL}/metros/{metro['slug']}/{occ['slug']}/",
+                ),
+            ],
         )
 
     def build_robots(self) -> None:
@@ -1217,7 +1370,7 @@ class Site:
         urls = []
         for path in self.pages:
             urls.append(
-                f"  <url><loc>{e(SITE_URL + path)}</loc><lastmod>{self.today}</lastmod></url>"
+                f"  <url><loc>{e(SITE_URL + path)}</loc><lastmod>{self.lastmod}</lastmod></url>"
             )
         xml = (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -1234,7 +1387,7 @@ class Site:
         )
         occ_lines = "\n".join(
             f"- [{o['title']}]({SITE_URL}/occupations/{o['slug']}/) (`{o['soc']}`)"
-            for o in self.occupations[:LLMS_OCCUPATION_HUBS]
+            for o in self.occupations
         )
         text = f"""# {SITE_NAME}
 
@@ -1260,11 +1413,9 @@ Survey: {BLS_OES}
 
 ## Occupation hubs (catalog order)
 
-The list below is the first {LLMS_OCCUPATION_HUBS} occupations in the catalog, not a search ranking or traffic claim.
+The list below is every occupation in the catalog, in catalog order, not a search ranking or traffic claim.
 
 {occ_lines}
-
-Full occupation list: {SITE_URL}/occupations/
 
 ## How to cite
 
@@ -1304,7 +1455,14 @@ Full occupation list: {SITE_URL}/occupations/
                     lines.append(
                         f"/metros/{metro['slug']}/{alias}/ /metros/{metro['slug']}/{occ['slug']}/ 301"
                     )
-        self.write("_redirects", "\n".join(lines) + "\n")
+        deduped: list[str] = []
+        seen: set[str] = set()
+        for line in lines:
+            if line in seen:
+                continue
+            seen.add(line)
+            deduped.append(line)
+        self.write("_redirects", "\n".join(deduped) + "\n")
 
     def copy_static(self) -> None:
         dest = DIST / "static"
@@ -1319,6 +1477,7 @@ Full occupation list: {SITE_URL}/occupations/
         self.copy_static()
         self.build_home()
         self.build_about()
+        self.build_not_found()
         self.build_metro_index()
         self.build_occ_index()
         for metro in self.metros:
@@ -1336,6 +1495,34 @@ Full occupation list: {SITE_URL}/occupations/
         assert_unique_titles(DIST)
         print(f"Built {html_pages} HTML pages into {DIST}")
         return html_pages
+
+
+def dataset_ld(name: str, description: str, url: str) -> dict:
+    return {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": name,
+        "description": description,
+        "url": url,
+        "creator": {
+            "@type": "Organization",
+            "name": "U.S. Bureau of Labor Statistics",
+            "url": BLS_OES,
+        },
+        "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
+        "license": "https://www.usa.gov/government-works",
+        "temporalCoverage": "2025-05",
+        "isBasedOn": BLS_OES,
+        "citation": CITATION,
+        "variableMeasured": [
+            "employment",
+            "hourly mean wage",
+            "hourly median wage",
+            "annual mean wage",
+            "annual median wage",
+            "location quotient",
+        ],
+    }
 
 
 def faq_ld(faqs: list[dict]) -> dict:
@@ -1370,7 +1557,31 @@ def assert_unique_titles(dist: Path) -> None:
         titles[title] = rel
 
 
-def main() -> int:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Build the WageGrid static site from catalogs and the OEWS seed.")
+    parser.add_argument(
+        "--site-url",
+        default=None,
+        help="Canonical origin. Defaults to WAGEGRID_SITE_URL or https://wagegrid.pages.dev.",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    global SITE_URL
+    if args.site_url:
+        SITE_URL = args.site_url.rstrip("/")
+    for required in (
+        CATALOG / "metros.json",
+        CATALOG / "occupations.json",
+        DATA / "oews-may2025-seed.json",
+        SRC_STATIC / "styles.css",
+        SRC_STATIC / "favicon.svg",
+    ):
+        if not required.is_file():
+            print(f"Missing required file: {required}", file=sys.stderr)
+            return 1
     site = Site()
     site.build()
     return 0
