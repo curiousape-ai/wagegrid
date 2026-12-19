@@ -23,6 +23,7 @@ Every wage is an official OEWS estimate. Suppressed cells stay blank. Teachers a
 ```bash
 python3 scripts/fetch_oews.py
 python3 scripts/build.py
+python3 -m unittest discover -s tests -v
 ```
 
 `fetch_oews.py` tries the BLS metropolitan workbook (`oesm25ma.zip`), then falls back to the BLS Public Data API. Raw zip/xlsx land in `data/raw/` and are gitignored. The committed slice is `data/oews-may2025-seed.json` plus `data/SOURCE.md`.
@@ -34,7 +35,9 @@ WAGEGRID_SITE_URL=https://your.domain python3 scripts/build.py
 python3 scripts/fetch_oews.py --api-key "$BLS_API_KEY"
 ```
 
-Build writes `dist/`: home, about, metro indexes, occupation comparisons, 75 metro × occupation pages, sitemap, `robots.txt` (`Allow: /`), `llms.txt`, FAQ JSON-LD, related links, and Cloudflare `_redirects` for slug aliases.
+Build writes `dist/`: home, about, metro indexes, occupation comparisons, 75 metro × occupation pages, sitemap, `robots.txt` (`Allow: /`), `llms.txt`, FAQ and Dataset JSON-LD, related links, a `404.html` hub page, and Cloudflare `_redirects` for slug aliases.
+
+`python3 scripts/build.py --help` lists generator flags. `--site-url` overrides `WAGEGRID_SITE_URL`. The build fails if a catalog pair is missing from the seed.
 
 ## Deploy
 
@@ -56,5 +59,8 @@ scripts/fetch_oews.py    BLS workbook or API → seed
 scripts/build.py         seed → dist/
 data/oews-may2025-seed.json
 src/static/              styles + favicon
+tests/                   unittest coverage for seed, formatters, and HTML
 dist/                    static site
 ```
+
+See `CONTRIBUTING.md` before adding a metro or occupation.
