@@ -11,7 +11,7 @@
   --forest: #1f4d3a;
   --header: #12100c;
   --header-fg: #f3efe6;
-  --mute: #6f685c;
+  --mute: #5c564c;
   --shadow: 0 10px 30px rgba(22, 20, 16, 0.06);
   --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --serif: Fraunces, "Iowan Old Style", Palatino, Georgia, serif;
@@ -335,6 +335,13 @@ tr.winner th[scope="row"] {
   font-size: 0.78rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.stat-value {
+  margin: 0.2rem 0 0;
+  font-family: var(--serif);
+  font-size: 1.55rem;
+  letter-spacing: -0.03em;
 }
 
 .stat-value--card {
