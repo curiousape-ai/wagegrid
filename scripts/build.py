@@ -815,7 +815,20 @@ class Site:
             "index.html",
             f"{SITE_URL}/",
             current="home",
-            json_ld=[faq_ld(faqs)],
+            json_ld=[
+                {
+                    "@context": "https://schema.org",
+                    "@type": "WebSite",
+                    "name": SITE_NAME,
+                    "url": f"{SITE_URL}/",
+                    "description": (
+                        f"Official BLS OEWS {PERIOD} wages for {len(self.occupations)} occupations "
+                        "in Austin, Chicago, and Seattle."
+                    ),
+                    "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
+                },
+                faq_ld(faqs),
+            ],
         )
 
     def build_about(self) -> None:
