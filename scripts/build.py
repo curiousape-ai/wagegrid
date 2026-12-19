@@ -31,7 +31,6 @@ ADVICE = (
     "They are not legal, career, or hiring advice."
 )
 # Catalog order, not a search ranking or invented volume.
-LLMS_OCCUPATION_HUBS = 8
 
 RELATED_GROUPS = (
     ("15-1252", "15-2051", "15-1254", "27-1024"),
@@ -1344,7 +1343,7 @@ class Site:
         )
         occ_lines = "\n".join(
             f"- [{o['title']}]({SITE_URL}/occupations/{o['slug']}/) (`{o['soc']}`)"
-            for o in self.occupations[:LLMS_OCCUPATION_HUBS]
+            for o in self.occupations
         )
         text = f"""# {SITE_NAME}
 
@@ -1370,11 +1369,9 @@ Survey: {BLS_OES}
 
 ## Occupation hubs (catalog order)
 
-The list below is the first {LLMS_OCCUPATION_HUBS} occupations in the catalog, not a search ranking or traffic claim.
+The list below is every occupation in the catalog, in catalog order, not a search ranking or traffic claim.
 
 {occ_lines}
-
-Full occupation list: {SITE_URL}/occupations/
 
 ## How to cite
 

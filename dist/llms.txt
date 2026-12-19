@@ -24,7 +24,7 @@ These figures are informational republications of BLS OEWS. They are not legal, 
 
 ## Occupation hubs (catalog order)
 
-The list below is the first 8 occupations in the catalog, not a search ranking or traffic claim.
+The list below is every occupation in the catalog, in catalog order, not a search ranking or traffic claim.
 
 - [Software Developers](https://wagegrid.pages.dev/occupations/software-developers/) (`15-1252`)
 - [Registered Nurses](https://wagegrid.pages.dev/occupations/registered-nurses/) (`29-1141`)
@@ -34,8 +34,23 @@ The list below is the first 8 occupations in the catalog, not a search ranking o
 - [Heavy and Tractor-Trailer Truck Drivers](https://wagegrid.pages.dev/occupations/heavy-and-tractor-trailer-truck-drivers/) (`53-3032`)
 - [First-Line Supervisors of Retail Sales Workers](https://wagegrid.pages.dev/occupations/retail-supervisors/) (`41-1011`)
 - [Marketing Managers](https://wagegrid.pages.dev/occupations/marketing-managers/) (`11-2021`)
-
-Full occupation list: https://wagegrid.pages.dev/occupations/
+- [Data Scientists](https://wagegrid.pages.dev/occupations/data-scientists/) (`15-2051`)
+- [Civil Engineers](https://wagegrid.pages.dev/occupations/civil-engineers/) (`17-2051`)
+- [Elementary School Teachers, Except Special Education](https://wagegrid.pages.dev/occupations/elementary-school-teachers/) (`25-2021`)
+- [Police and Sheriff's Patrol Officers](https://wagegrid.pages.dev/occupations/police-and-sheriffs-patrol-officers/) (`33-3051`)
+- [Chefs and Head Cooks](https://wagegrid.pages.dev/occupations/chefs-and-head-cooks/) (`35-1011`)
+- [Bartenders](https://wagegrid.pages.dev/occupations/bartenders/) (`35-3011`)
+- [Construction Laborers](https://wagegrid.pages.dev/occupations/construction-laborers/) (`47-2061`)
+- [Heating, Air Conditioning, and Refrigeration Mechanics and Installers](https://wagegrid.pages.dev/occupations/hvac-mechanics-and-installers/) (`49-9021`)
+- [Dental Hygienists](https://wagegrid.pages.dev/occupations/dental-hygienists/) (`29-1292`)
+- [Physical Therapists](https://wagegrid.pages.dev/occupations/physical-therapists/) (`29-1123`)
+- [Web Developers](https://wagegrid.pages.dev/occupations/web-developers/) (`15-1254`)
+- [Financial and Investment Analysts](https://wagegrid.pages.dev/occupations/financial-and-investment-analysts/) (`13-2051`)
+- [Management Analysts](https://wagegrid.pages.dev/occupations/management-analysts/) (`13-1111`)
+- [Graphic Designers](https://wagegrid.pages.dev/occupations/graphic-designers/) (`27-1024`)
+- [Child, Family, and School Social Workers](https://wagegrid.pages.dev/occupations/child-family-and-school-social-workers/) (`21-1021`)
+- [Carpenters](https://wagegrid.pages.dev/occupations/carpenters/) (`47-2031`)
+- [Medical Assistants](https://wagegrid.pages.dev/occupations/medical-assistants/) (`31-9092`)
 
 ## How to cite
 
