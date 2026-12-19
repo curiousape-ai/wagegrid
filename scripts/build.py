@@ -329,6 +329,13 @@ def col_th(label: str, numeric: bool = False) -> str:
     return f'<th{klass} scope="col">{label}</th>'
 
 
+def table_wrap(table: str, label: str) -> str:
+    return (
+        f'<div class="table-wrap" tabindex="0" role="region" aria-label="{e(label)}">'
+        f"{table}</div>"
+    )
+
+
 def source_line() -> str:
     return (
         '<p class="source-line">'
@@ -939,7 +946,7 @@ class Site:
                 </tr>"""
             )
         caption = f"OEWS {PERIOD} wages for occupations in {metro['name']}"
-        return f"""
+        table = f"""
 <table>
   <caption>{e(caption)}</caption>
   <thead>
@@ -954,6 +961,7 @@ class Site:
   <tbody>{"".join(rows)}</tbody>
 </table>
 """
+        return table_wrap(table, caption)
 
     def build_metro(self, metro: dict) -> None:
         others = "".join(
@@ -1052,6 +1060,7 @@ class Site:
   <tbody>{"".join(rows)}</tbody>
 </table>
 """
+        table = table_wrap(table, caption)
         winner = next((m for m in self.metros if m["area_code"] == best), None)
         return table, winner, scored
 
@@ -1210,7 +1219,7 @@ class Site:
   </section>
   <section class="section">
     <h2>Same occupation, other metros</h2>
-    <table>
+    {table_wrap(f'''<table>
       <caption>OEWS {PERIOD} {e(occ['title'])} wages compared with {e(metro['short_name'])}</caption>
       <thead>
         <tr>
@@ -1224,7 +1233,7 @@ class Site:
         </tr>
       </thead>
       <tbody>{"".join(compare_rows)}</tbody>
-    </table>
+    </table>''', f"OEWS {PERIOD} {occ['title']} wages compared with {metro['short_name']}")}
     <p class="muted">The vs column is the other metro’s published annual median minus {e(metro['short_name'])}’s. It stays blank if either median is unpublished.</p>
     <ul class="related related--after">{other_metros}</ul>
   </section>
