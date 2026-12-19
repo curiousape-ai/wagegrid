@@ -19,6 +19,8 @@ class SiteFileTests(unittest.TestCase):
     def test_sitemap_lists_every_html_page(self) -> None:
         html_urls = set()
         for path in DIST.rglob("*.html"):
+            if path.name == "404.html":
+                continue
             rel = path.relative_to(DIST).as_posix()
             html_urls.add("/" if rel == "index.html" else "/" + rel.replace("index.html", ""))
         tree = ET.parse(DIST / "sitemap.xml")

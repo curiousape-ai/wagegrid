@@ -20,6 +20,8 @@ HREF = re.compile(r'href="(/[^"]*)"')
 
 def page_url(path: Path) -> str:
     rel = path.relative_to(DIST).as_posix()
+    if rel == "404.html":
+        return "/404.html"
     return "/" if rel == "index.html" else "/" + rel.replace("index.html", "")
 
 

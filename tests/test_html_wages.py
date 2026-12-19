@@ -40,7 +40,7 @@ def allowed_dollar_amounts() -> set[str]:
 
 class HtmlWageTests(unittest.TestCase):
     def test_every_html_page_cites_bls_oews(self) -> None:
-        pages = list(DIST.rglob("*.html"))
+        pages = [path for path in DIST.rglob("*.html") if path.name != "404.html"]
         self.assertEqual(len(pages), 107)
         for path in pages:
             text = path.read_text(encoding="utf-8")

@@ -643,13 +643,13 @@ class Site:
             advice_faq(),
         ]
 
-    def write(self, rel: str, content: str) -> None:
+    def write(self, rel: str, content: str, *, index: bool = True) -> None:
         path = DIST / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         if rel.endswith(".html"):
             content = "\n".join(line.rstrip() for line in content.split("\n"))
         path.write_text(content, encoding="utf-8")
-        if rel.endswith(".html"):
+        if index and rel.endswith(".html"):
             url = "/" if rel == "index.html" else "/" + rel.replace("index.html", "")
             self.pages.append(url)
 
@@ -662,6 +662,7 @@ class Site:
         canonical: str,
         current: str | None = None,
         json_ld: list[dict] | None = None,
+        index: bool = True,
     ) -> None:
         crumbs_current = current or ""
         nav = []
@@ -723,7 +724,7 @@ class Site:
 </body>
 </html>
 """
-        self.write(path, doc)
+        self.write(path, doc, index=index)
 
     def ad_slot(self) -> str:
         return """
@@ -876,6 +877,33 @@ class Site:
             f"{SITE_URL}/about/",
             current="about",
             json_ld=[crumb_ld],
+        )
+
+    def build_not_found(self) -> None:
+        body = """
+<div class="wrap">
+  <header class="page-head">
+    <p class="kicker">404</p>
+    <h1>That WageGrid page is not in this slice</h1>
+    <p class="lede">This site covers Austin, Chicago, and Seattle × 25 occupations from BLS OEWS May 2025. Open a hub below, or start from the home page.</p>
+  </header>
+  <section class="section">
+    <ul class="occ-list">
+      <li><a href="/">Home</a></li>
+      <li><a href="/metros/">Metros</a></li>
+      <li><a href="/occupations/">Occupations</a></li>
+      <li><a href="/about/">About / methodology</a></li>
+    </ul>
+  </section>
+</div>
+"""
+        self.page(
+            f"Page not found — {SITE_NAME}",
+            body,
+            "This WageGrid URL is not in the Austin, Chicago, and Seattle OEWS May 2025 slice.",
+            "404.html",
+            f"{SITE_URL}/404.html",
+            index=False,
         )
 
     def build_metro_index(self) -> None:
@@ -1435,6 +1463,7 @@ The list below is every occupation in the catalog, in catalog order, not a searc
         self.copy_static()
         self.build_home()
         self.build_about()
+        self.build_not_found()
         self.build_metro_index()
         self.build_occ_index()
         for metro in self.metros:
