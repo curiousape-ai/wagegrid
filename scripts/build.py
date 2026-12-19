@@ -744,8 +744,14 @@ class Site:
             "@type": "BreadcrumbList",
             "itemListElement": [],
         }
+        last = len(items)
         for i, (href, label) in enumerate(items, start=1):
-            parts.append(f'<a href="{e(href)}">{e(label)}</a>' if href else e(label))
+            if i == last:
+                parts.append(f'<span aria-current="page">{e(label)}</span>')
+            elif href:
+                parts.append(f'<a href="{e(href)}">{e(label)}</a>')
+            else:
+                parts.append(e(label))
             crumb_ld["itemListElement"].append(
                 {
                     "@type": "ListItem",
@@ -1130,6 +1136,7 @@ class Site:
         crumbs, crumb_ld = self.crumbs(
             [
                 ("/", "Home"),
+                ("/metros/", "Metros"),
                 (f"/metros/{metro['slug']}/", metro["short_name"]),
                 (f"/metros/{metro['slug']}/{occ['slug']}/", occ["short_title"]),
             ]
