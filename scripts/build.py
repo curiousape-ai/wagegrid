@@ -770,11 +770,13 @@ class Site:
         return '<nav class="crumbs" aria-label="Breadcrumb">' + " / ".join(parts) + "</nav>", crumb_ld
 
     def build_home(self) -> None:
+        featured = self.featured_occupation()
         metro_cards = "".join(
             f"""<a class="card" href="/metros/{e(m['slug'])}/">
               <h2>{e(m['short_name'])}</h2>
               <p>{e(m['name'])}</p>
               <p>OEWS area {e(m['area_code'])}</p>
+              <p>{e(self.median_card_line(self.row(m, featured)))} for {e(featured['short_title'])}</p>
             </a>"""
             for m in self.metros
         )
