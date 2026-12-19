@@ -1340,7 +1340,14 @@ Full occupation list: {SITE_URL}/occupations/
                     lines.append(
                         f"/metros/{metro['slug']}/{alias}/ /metros/{metro['slug']}/{occ['slug']}/ 301"
                     )
-        self.write("_redirects", "\n".join(lines) + "\n")
+        deduped: list[str] = []
+        seen: set[str] = set()
+        for line in lines:
+            if line in seen:
+                continue
+            seen.add(line)
+            deduped.append(line)
+        self.write("_redirects", "\n".join(deduped) + "\n")
 
     def copy_static(self) -> None:
         dest = DIST / "static"
