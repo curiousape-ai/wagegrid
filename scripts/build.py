@@ -406,9 +406,37 @@ class Site:
         self.occ_by_slug = {o["slug"]: o for o in self.occupations}
         self.pages: list[str] = []
         self.today = date.today().isoformat()
+        self.require_complete_seed()
+
+    def require_complete_seed(self) -> None:
+        missing = [
+            f"{metro['area_code']}/{occ['soc']}"
+            for metro in self.metros
+            for occ in self.occupations
+            if (metro["area_code"], occ["soc"]) not in self.rows
+        ]
+        extra = [
+            f"{area}/{soc}"
+            for area, soc in self.rows
+            if area not in {m["area_code"] for m in self.metros}
+            or soc not in {o["soc"] for o in self.occupations}
+        ]
+        if missing or extra:
+            details = []
+            if missing:
+                details.append("missing " + ", ".join(missing))
+            if extra:
+                details.append("unexpected " + ", ".join(extra))
+            raise SystemExit("Seed does not match catalogs: " + "; ".join(details))
 
     def row(self, metro: dict, occ: dict) -> dict:
-        return self.rows[(metro["area_code"], occ["soc"])]
+        key = (metro["area_code"], occ["soc"])
+        try:
+            return self.rows[key]
+        except KeyError as exc:
+            raise SystemExit(
+                f"No OEWS observation for area {metro['area_code']} SOC {occ['soc']}"
+            ) from exc
 
     def related_occs(self, occ: dict) -> list[dict]:
         group = next((g for g in RELATED_GROUPS if occ["soc"] in g), ())
