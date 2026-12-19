@@ -254,6 +254,14 @@ table {
   font-variant-numeric: tabular-nums;
 }
 
+caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0.7rem 0.7rem 0.45rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
 th,
 td {
   border-bottom: 1px solid var(--rule);

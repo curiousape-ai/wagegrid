@@ -324,6 +324,11 @@ def occupation_faqs(occ: dict, scored: list[tuple[object, dict, dict]]) -> list[
         }
     )
     return faqs
+def col_th(label: str, numeric: bool = False) -> str:
+    klass = ' class="num"' if numeric else ""
+    return f'<th{klass} scope="col">{label}</th>'
+
+
 def source_line() -> str:
     return (
         '<p class="source-line">'
@@ -933,15 +938,17 @@ class Site:
                   <td class="num">{money_year(obs.get('annual_mean'))}</td>
                 </tr>"""
             )
+        caption = f"OEWS {PERIOD} wages for occupations in {metro['name']}"
         return f"""
 <table>
+  <caption>{e(caption)}</caption>
   <thead>
     <tr>
-      <th>Occupation</th>
-      <th class="num">Employment</th>
-      <th class="num">Hourly median</th>
-      <th class="num">Annual median</th>
-      <th class="num">Annual mean</th>
+      {col_th("Occupation")}
+      {col_th("Employment", True)}
+      {col_th("Hourly median", True)}
+      {col_th("Annual median", True)}
+      {col_th("Annual mean", True)}
     </tr>
   </thead>
   <tbody>{"".join(rows)}</tbody>
@@ -1026,18 +1033,20 @@ class Site:
                   <td class="num">{ratio(obs.get('location_quotient'))}</td>
                 </tr>"""
             )
-        hourly_head = '<th class="num">Hourly median</th>' if show_hourly else ""
+        hourly_head = col_th("Hourly median", True) if show_hourly else ""
+        caption = f"OEWS {PERIOD} {occ['title']} wages in Austin, Chicago, and Seattle"
         table = f"""
 <table>
+  <caption>{e(caption)}</caption>
   <thead>
     <tr>
-      <th>Metro</th>
-      <th class="num">Employment</th>
+      {col_th("Metro")}
+      {col_th("Employment", True)}
       {hourly_head}
-      <th class="num">Annual median</th>
-      <th class="num">Annual mean</th>
-      <th class="num">vs highest median</th>
-      <th class="num">LQ</th>
+      {col_th("Annual median", True)}
+      {col_th("Annual mean", True)}
+      {col_th("vs highest median", True)}
+      {col_th("LQ", True)}
     </tr>
   </thead>
   <tbody>{"".join(rows)}</tbody>
@@ -1152,7 +1161,7 @@ class Site:
                   <td class="num">{ratio(other_obs.get('location_quotient'))}</td>
                 </tr>"""
             )
-        hourly_head = '<th class="num">Hourly median</th>' if not only_annual else ""
+        hourly_head = col_th("Hourly median", True) if not only_annual else ""
         related_occs = self.related_occs(occ)
         related = "".join(
             f'''<li><a class="card" href="/metros/{e(metro["slug"])}/{e(o["slug"])}/">
@@ -1202,15 +1211,16 @@ class Site:
   <section class="section">
     <h2>Same occupation, other metros</h2>
     <table>
+      <caption>OEWS {PERIOD} {e(occ['title'])} wages compared with {e(metro['short_name'])}</caption>
       <thead>
         <tr>
-          <th>Metro</th>
+          {col_th("Metro")}
           {hourly_head}
-          <th class="num">Annual median</th>
-          <th class="num">Annual mean</th>
-          <th class="num">vs {e(metro['short_name'])} median</th>
-          <th class="num">Employment</th>
-          <th class="num">LQ</th>
+          {col_th("Annual median", True)}
+          {col_th("Annual mean", True)}
+          {col_th(f"vs {e(metro['short_name'])} median", True)}
+          {col_th("Employment", True)}
+          {col_th("LQ", True)}
         </tr>
       </thead>
       <tbody>{"".join(compare_rows)}</tbody>
