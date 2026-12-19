@@ -412,7 +412,8 @@ class Site:
         self.metro_by_slug = {m["slug"]: m for m in self.metros}
         self.occ_by_slug = {o["slug"]: o for o in self.occupations}
         self.pages: list[str] = []
-        self.today = date.today().isoformat()
+        retrieved = str(self.source.get("retrieved") or "").strip()
+        self.lastmod = retrieved if retrieved else date.today().isoformat()
         self.require_complete_seed()
 
     def require_complete_seed(self) -> None:
@@ -1252,7 +1253,7 @@ class Site:
         urls = []
         for path in self.pages:
             urls.append(
-                f"  <url><loc>{e(SITE_URL + path)}</loc><lastmod>{self.today}</lastmod></url>"
+                f"  <url><loc>{e(SITE_URL + path)}</loc><lastmod>{self.lastmod}</lastmod></url>"
             )
         xml = (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
