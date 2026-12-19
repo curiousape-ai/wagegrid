@@ -931,7 +931,7 @@ class Site:
             href = f"/metros/{metro['slug']}/{occ['slug']}/"
             rows.append(
                 f"""<tr>
-                  <td><a href="{e(href)}">{e(occ['short_title'])}</a></td>
+                  <th scope="row"><a href="{e(href)}">{e(occ['short_title'])}</a></th>
                   <td class="num">{count(obs.get('employment'))}</td>
                   <td class="num">{money_hour(obs.get('hourly_median'))}</td>
                   <td class="num">{money_year(obs.get('annual_median'))}</td>
@@ -1024,7 +1024,7 @@ class Site:
             )
             rows.append(
                 f"""<tr{klass}>
-                  <td><a href="{e(href)}">{e(metro['short_name'])}</a><div class="muted">{e(metro['name'])}</div></td>
+                  <th scope="row"><a href="{e(href)}">{e(metro['short_name'])}</a><div class="muted">{e(metro['name'])}</div></th>
                   <td class="num">{count(obs.get('employment'))}</td>
                   {hourly_cell}
                   <td class="num">{money_year(obs.get('annual_median'))}</td>
@@ -1152,7 +1152,7 @@ class Site:
             )
             compare_rows.append(
                 f"""<tr>
-                  <td>{link}</td>
+                  <th scope="row">{link}</th>
                   {hourly_cell}
                   <td class="num">{money_year(other_obs.get('annual_median'))}</td>
                   <td class="num">{money_year(other_obs.get('annual_mean'))}</td>

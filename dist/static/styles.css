@@ -270,6 +270,14 @@ td {
   vertical-align: top;
 }
 
+th[scope="row"] {
+  font-size: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+  font-weight: 500;
+}
+
 th {
   font-size: 0.78rem;
   letter-spacing: 0.06em;
