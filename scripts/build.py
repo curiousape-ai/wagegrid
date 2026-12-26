@@ -254,7 +254,7 @@ def occupation_faqs(occ: dict, scored: list[tuple[object, dict, dict]]) -> list[
                 "q": f"Which WageGrid metro has the highest {occ['short_title']} annual median?",
                 "a": (
                     f"OEWS {PERIOD} does not publish enough annual medians to rank {occ['title']} "
-                    "across Austin, Chicago, and Seattle."
+                    "across the WageGrid metros."
                 ),
             }
         )
@@ -294,7 +294,7 @@ def occupation_faqs(occ: dict, scored: list[tuple[object, dict, dict]]) -> list[
                 "q": f"Does OEWS publish hourly pay for {occ['short_title']}?",
                 "a": (
                     f"Not in this slice. OEWS {PERIOD} does not publish hourly mean or median for "
-                    f"{occ['title']} in Austin, Chicago, or Seattle. WageGrid does not convert annual wages to hourly."
+                    f"{occ['title']} in the WageGrid metros. WageGrid does not convert annual wages to hourly."
                 ),
             }
         )
@@ -551,7 +551,7 @@ class Site:
         if not published:
             return (
                 f"OEWS {PERIOD} does not publish an annual median for {occ['title']} "
-                f"in Austin, Chicago, or Seattle."
+                f"in the {len(self.metros)} WageGrid metros."
             )
         ranked = sorted(published, key=lambda item: item[1]["annual_median"], reverse=True)
         best_metro, best_obs = ranked[0]
@@ -559,7 +559,7 @@ class Site:
             f"{metro['short_name']} {plain_year(obs['annual_median'])}" for metro, obs in ranked
         )
         return (
-            f"Among Austin, Chicago, and Seattle, {occ['title']} have a published OEWS {PERIOD} "
+            f"Among the {len(self.metros)} WageGrid metros, {occ['title']} have a published OEWS {PERIOD} "
             f"annual median of {plain_year(best_obs['annual_median'])} in {best_metro['short_name']}, "
             f"the highest in this slice. Published medians: {listing}."
         )
@@ -643,7 +643,7 @@ class Site:
                 "q": "What wages does WageGrid publish?",
                 "a": (
                     f"WageGrid republishes BLS OEWS {PERIOD} estimates for "
-                    f"{len(self.occupations)} occupations in Austin, Chicago, and Seattle."
+                    f"{len(self.occupations)} occupations in {len(self.metros)} metros."
                     f"{example}"
                 ),
             },
@@ -677,6 +677,7 @@ class Site:
         current: str | None = None,
         json_ld: list[dict] | None = None,
         index: bool = True,
+        extra_scripts: str = "",
     ) -> None:
         crumbs_current = current or ""
         nav = []
@@ -684,6 +685,7 @@ class Site:
             ("/", "Home", "home"),
             ("/metros/", "Metros", "metros"),
             ("/occupations/", "Occupations", "occupations"),
+            ("/compare/", "Compare", "compare"),
             ("/about/", "About", "about"),
         ):
             cur = ' aria-current="page"' if crumbs_current == key else ""
@@ -714,6 +716,7 @@ class Site:
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/styles.css">
   {scripts}
+  {extra_scripts}
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -804,10 +807,14 @@ class Site:
 <div class="wrap">
   <header class="hero">
     <p class="kicker">BLS OEWS · {PERIOD}</p>
-    <h1>Austin, Chicago, and Seattle occupational wages.</h1>
+    <h1>Occupational wages in {len(self.metros)} US metros.</h1>
     <p class="lede answer">{e(self.home_answer())}</p>
     {source_line()}
   </header>
+  <section class="section">
+    <h2>Compare metros</h2>
+    <p>Use the <a href="/compare/">interactive metro salary comparison tool</a> to pick one of {len(self.occupations)} occupations and compare two or three metros side by side. Figures are OEWS wage ratios, not a cost-of-living index.</p>
+  </section>
   <section class="section">
     <h2>Metros</h2>
     <div class="metro-cards">{metro_cards}</div>
@@ -818,16 +825,16 @@ class Site:
   </section>
   <section class="section">
     <h2>How to read a page</h2>
-    <p>Each metro × occupation page shows employment, mean and median wages, and the location quotient from OEWS {PERIOD}. Hourly figures are omitted when BLS publishes the occupation annual-only (common for teachers). Compare the same job across the three metros, or switch occupations inside one metro.</p>
+    <p>Each metro × occupation page shows employment, mean and median wages, and the location quotient from OEWS {PERIOD}. Hourly figures are omitted when BLS publishes the occupation annual-only (common for teachers). Compare the same job across the {len(self.metros)} metros, or switch occupations inside one metro.</p>
     {self.ad_slot()}
   </section>
   {faq_section(faqs)}
 </div>
 """
         self.page(
-            f"{SITE_NAME} — Austin, Chicago, Seattle occupational wages (OEWS {PERIOD})",
+            f"{SITE_NAME} — {len(self.metros)} US metros occupational wages (OEWS {PERIOD})",
             body,
-            f"Official BLS OEWS {PERIOD} wages for 25 occupations in Austin, Chicago, and Seattle. Wage-and-salary workers only; suppressed cells stay blank.",
+            f"Official BLS OEWS {PERIOD} wages for {len(self.occupations)} occupations in {len(self.metros)} US metros. Wage-and-salary workers only; suppressed cells stay blank.",
             "index.html",
             f"{SITE_URL}/",
             current="home",
@@ -839,7 +846,7 @@ class Site:
                     "url": f"{SITE_URL}/",
                     "description": (
                         f"Official BLS OEWS {PERIOD} wages for {len(self.occupations)} occupations "
-                        "in Austin, Chicago, and Seattle."
+                        f"in {len(self.metros)} US metros."
                     ),
                     "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
                 },
@@ -857,7 +864,8 @@ class Site:
     {crumbs}
     <p class="kicker">Methodology</p>
     <h1>About WageGrid: source and suppressions</h1>
-    <p class="lede">A static slice of BLS OEWS {PERIOD} for three metros and 25 occupations. Built to be cited, regenerated, and taken down if it does not earn attention.</p>
+    <p class="lede">A static slice of BLS OEWS {PERIOD} for {len(self.metros)} metros and {len(self.occupations)} occupations. Built to be cited, regenerated, and taken down if it does not earn attention.</p>
+    <p>The <a href="/compare/">metro salary comparison tool</a> uses the same seed. Equivalent-salary results are occupational wage ratios from published OEWS medians, not a cost-of-living adjustment.</p>
   </header>
   <section class="section">
     <h2>BLS citation</h2>
@@ -899,13 +907,14 @@ class Site:
   <header class="page-head">
     <p class="kicker">404</p>
     <h1>That WageGrid page is not in this slice</h1>
-    <p class="lede">This site covers Austin, Chicago, and Seattle × 25 occupations from BLS OEWS May 2025. Open a hub below, or start from the home page.</p>
+    <p class="lede">This site covers {len(self.metros)} metros × {len(self.occupations)} occupations from BLS OEWS May 2025. Open a hub below, or start from the home page.</p>
   </header>
   <section class="section">
     <ul class="occ-list">
       <li><a href="/">Home</a></li>
       <li><a href="/metros/">Metros</a></li>
       <li><a href="/occupations/">Occupations</a></li>
+      <li><a href="/compare/">Compare metros</a></li>
       <li><a href="/about/">About / methodology</a></li>
     </ul>
   </section>
@@ -914,7 +923,7 @@ class Site:
         self.page(
             f"Page not found — {SITE_NAME}",
             body,
-            "This WageGrid URL is not in the Austin, Chicago, and Seattle OEWS May 2025 slice.",
+            f"This WageGrid URL is not in the {len(self.metros)}-metro OEWS May 2025 slice.",
             "404.html",
             f"{SITE_URL}/404.html",
             index=False,
@@ -941,7 +950,7 @@ class Site:
             else ""
         )
         answer = (
-            f"WageGrid republishes BLS OEWS {PERIOD} for Austin, Chicago, and Seattle."
+            f"WageGrid republishes BLS OEWS {PERIOD} for {len(self.metros)} metros."
             f"{example}"
         )
         faqs = self.site_hub_faqs()
@@ -961,7 +970,7 @@ class Site:
         self.page(
             f"Occupational wages by metro — {SITE_NAME}",
             body,
-            f"Browse BLS OEWS {PERIOD} wage tables for Austin, Chicago, and Seattle.",
+            f"Browse BLS OEWS {PERIOD} wage tables for {len(self.metros)} US metros.",
             "metros/index.html",
             f"{SITE_URL}/metros/",
             current="metros",
@@ -978,7 +987,7 @@ class Site:
         occ_answer = self.occupation_answer(occ)
         answer = (
             f"{occ_answer} Open any occupation hub to compare the same OEWS {PERIOD} fields "
-            f"across the three metros."
+            f"across the {len(self.metros)} metros."
         )
         faqs = self.site_hub_faqs()
         body = f"""
@@ -986,7 +995,7 @@ class Site:
   <header class="page-head">
     {crumbs}
     <p class="kicker">2018 SOC · {PERIOD}</p>
-    <h1>Occupation salaries across three metros</h1>
+    <h1>Occupation salaries across {len(self.metros)} metros</h1>
     <p class="lede answer">{e(answer)}</p>
     {source_line()}
   </header>
@@ -995,9 +1004,9 @@ class Site:
 </div>
 """
         self.page(
-            f"Occupation salaries: Austin vs Chicago vs Seattle — {SITE_NAME}",
+            f"Occupation salaries across {len(self.metros)} metros — {SITE_NAME}",
             body,
-            f"25 OEWS {PERIOD} occupations compared across Austin, Chicago, and Seattle.",
+            f"{len(self.occupations)} OEWS {PERIOD} occupations compared across {len(self.metros)} US metros.",
             "occupations/index.html",
             f"{SITE_URL}/occupations/",
             current="occupations",
@@ -1062,6 +1071,7 @@ class Site:
   </section>
   <section class="section">
     <h2>Other metros</h2>
+    <p><a href="/compare/">Compare {e(metro['short_name'])} with other metros</a> for any of the {len(self.occupations)} occupations.</p>
     <ul class="related">{others}</ul>
   </section>
   {faq_section(faqs)}
@@ -1123,7 +1133,7 @@ class Site:
                 </tr>"""
             )
         hourly_head = col_th("Hourly median", True) if show_hourly else ""
-        caption = f"OEWS {PERIOD} {occ['title']} wages in Austin, Chicago, and Seattle"
+        caption = f"OEWS {PERIOD} {occ['title']} wages in {len(self.metros)} metros"
         table = f"""
 <table>
   <caption>{e(caption)}</caption>
@@ -1149,14 +1159,14 @@ class Site:
         table, winner, scored = self.occ_compare_table(occ)
         related_occs = self.related_occs(occ)
         related = "".join(
-            f'<li><a class="card" href="/occupations/{e(o["slug"])}/"><h3>{e(o["short_title"])}</h3><p>Austin vs Chicago vs Seattle</p></a></li>'
+            f'<li><a class="card" href="/occupations/{e(o["slug"])}/"><h3>{e(o["short_title"])}</h3><p>Compare {len(self.metros)} metros</p></a></li>'
             for o in related_occs
         )
         crumbs, crumb_ld = self.crumbs(
             [("/", "Home"), ("/occupations/", "Occupations"), (f"/occupations/{occ['slug']}/", occ["short_title"])]
         )
         win_line = (
-            f"<p>{e(winner['short_name'])} has the highest published annual median among the three metros.</p>"
+            f"<p>{e(winner['short_name'])} has the highest published annual median among the {len(self.metros)} metros.</p>"
             if winner
             else "<p>No metro in this slice has a published annual wage for ranking.</p>"
         )
@@ -1176,18 +1186,23 @@ class Site:
   <header class="page-head">
     {crumbs}
     <p class="kicker">SOC {e(occ['soc'])} · {PERIOD}</p>
-    <h1>{e(occ['short_title'])} salary: Austin vs Chicago vs Seattle</h1>
+    <h1>{e(occ['short_title'])} salary across {len(self.metros)} metros</h1>
     <p class="lede answer">{e(answer)}</p>
     {source_line()}
   </header>
   <section class="section">
+    <p><a href="/compare/?occupation={e(occ['slug'])}">Compare {e(occ['short_title'])} in two or three metros</a>.</p>
     <ul class="related">{metro_cards}</ul>
     {table}
     <div class="note">{win_line}<p>Highlighted row is the highest published annual median (annual mean if median is suppressed). The vs-highest column is blank when either median is unpublished.</p></div>
     {self.ad_slot()}
     {self.affiliate_slot()}
   </section>
-  {pairwise_median_items(scored)}
+  <section class="section">
+    <h2>Metro vs metro</h2>
+    <p>Open the <a href="/compare/?occupation={e(occ['slug'])}">interactive comparison tool</a> to place two or three metros side by side for {e(occ['short_title'])}. Percent differences use published OEWS annual medians only. WageGrid does not adjust for cost of living, housing, or taxes.</p>
+    <p class="muted">This occupation hub lists every catalog metro. Pairwise dollar gaps for a chosen baseline are on each metro × occupation page.</p>
+  </section>
   <section class="section">
     <h2>Related occupations</h2>
     <ul class="related">{related}</ul>
@@ -1196,9 +1211,9 @@ class Site:
 </div>
 """
         self.page(
-            f"{occ['short_title']} salary: Austin vs Chicago vs Seattle — {SITE_NAME}",
+            f"{occ['short_title']} salary across {len(self.metros)} metros — {SITE_NAME}",
             body,
-            f"Compare official OEWS {PERIOD} {occ['title']} wages in Austin, Chicago, and Seattle. No invented numbers.",
+            f"Compare official OEWS {PERIOD} {occ['title']} wages across {len(self.metros)} US metros. No invented numbers.",
             f"occupations/{occ['slug']}/index.html",
             f"{SITE_URL}/occupations/{occ['slug']}/",
             current="occupations",
@@ -1206,8 +1221,8 @@ class Site:
                 crumb_ld,
                 faq_ld(faqs),
                 dataset_ld(
-                    f"OEWS {PERIOD} {occ['title']} wages in Austin, Chicago, and Seattle",
-                    f"BLS OEWS {PERIOD} {occ['title']} wage and employment estimates for Austin, Chicago, and Seattle.",
+                    f"OEWS {PERIOD} {occ['title']} wages in {len(self.metros)} metros",
+                    f"BLS OEWS {PERIOD} {occ['title']} wage and employment estimates for {len(self.metros)} metros.",
                     f"{SITE_URL}/occupations/{occ['slug']}/",
                 ),
             ],
@@ -1331,7 +1346,7 @@ class Site:
     <h2>Related occupations in {e(metro['short_name'])}</h2>
     <ul class="related">{related}</ul>
     {more_occs}
-    <p><a href="/metros/{e(metro['slug'])}/">All occupations in {e(metro['short_name'])}</a> · <a href="/occupations/{e(occ['slug'])}/">All metros for {e(occ['short_title'])}</a></p>
+    <p><a href="/metros/{e(metro['slug'])}/">All occupations in {e(metro['short_name'])}</a> · <a href="/occupations/{e(occ['slug'])}/">All metros for {e(occ['short_title'])}</a> · <a href="/compare/?occupation={e(occ['slug'])}&amp;metro={e(metro['slug'])}">Compare this wage in other metros</a></p>
   </section>
   {faq_section(faqs)}
 </div>
@@ -1351,6 +1366,147 @@ class Site:
                     f"{SITE_URL}/metros/{metro['slug']}/{occ['slug']}/",
                 ),
             ],
+        )
+
+    def compare_payload(self) -> dict:
+        observations = {}
+        for metro in self.metros:
+            for occ in self.occupations:
+                row = self.row(metro, occ)
+                observations[f"{metro['area_code']}|{occ['soc']}"] = {
+                    "employment": row.get("employment"),
+                    "hourly_mean": row.get("hourly_mean"),
+                    "annual_mean": row.get("annual_mean"),
+                    "hourly_median": row.get("hourly_median"),
+                    "annual_median": row.get("annual_median"),
+                    "employment_per_1000": row.get("employment_per_1000"),
+                    "location_quotient": row.get("location_quotient"),
+                    "suppressed": row.get("suppressed") or [],
+                    "annual_only": annual_only(occ, row),
+                }
+        return {
+            "citation": CITATION,
+            "period": PERIOD,
+            "advice": ADVICE,
+            "metros": [
+                {
+                    "area_code": m["area_code"],
+                    "slug": m["slug"],
+                    "name": m["name"],
+                    "short_name": m["short_name"],
+                }
+                for m in self.metros
+            ],
+            "occupations": [
+                {
+                    "soc": o["soc"],
+                    "slug": o["slug"],
+                    "title": o["title"],
+                    "short_title": o["short_title"],
+                    "annual_only": bool(o.get("annual_only")),
+                }
+                for o in self.occupations
+            ],
+            "observations": observations,
+        }
+
+    def build_compare(self) -> None:
+        crumbs, crumb_ld = self.crumbs([("/", "Home"), ("/compare/", "Compare")])
+        metro_options = "".join(
+            f'<option value="{e(m["slug"])}">{e(m["short_name"])}</option>'
+            for m in self.metros
+        )
+        metro_b_options = "".join(
+            f'<option value="{e(m["slug"])}"{" selected" if i == 1 else ""}>{e(m["short_name"])}</option>'
+            for i, m in enumerate(self.metros)
+        )
+        occ_options = "".join(
+            f'<option value="{e(o["slug"])}">{e(o["short_title"])} ({e(o["soc"])})</option>'
+            for o in self.occupations
+        )
+        faqs = [
+            {
+                "q": "What does the metro salary comparison tool show?",
+                "a": (
+                    f"It compares published BLS OEWS {PERIOD} median and mean wages, employment, "
+                    f"and location quotients for one occupation across two or three WageGrid metros. "
+                    "Percent differences use published annual medians only."
+                ),
+            },
+            {
+                "q": "Is the equivalent salary a cost-of-living adjustment?",
+                "a": (
+                    "No. If you enter a salary in metro A, the tool multiplies it by the ratio of "
+                    "published OEWS annual medians in metro B versus metro A for the same occupation. "
+                    "That is an occupational wage ratio, not a cost-of-living index."
+                ),
+            },
+            advice_faq(),
+        ]
+        body = f"""
+<div class="wrap">
+  <header class="page-head">
+    {crumbs}
+    <p class="kicker">BLS OEWS · {PERIOD}</p>
+    <h1>Interactive metro salary comparison</h1>
+    <p class="lede answer">Compare published OEWS {PERIOD} wages for any of the {len(self.occupations)} WageGrid occupations across two or three of {len(self.metros)} metros. Blank cells are BLS suppressions.</p>
+    {source_line()}
+  </header>
+  <section class="section">
+    <form id="compare-form" class="compare-form">
+      <label>Occupation
+        <select name="occupation" id="compare-occupation">{occ_options}</select>
+      </label>
+      <label>Metro A (baseline)
+        <select name="metro_a" id="compare-metro-a">{metro_options}</select>
+      </label>
+      <label>Metro B
+        <select name="metro_b" id="compare-metro-b">{metro_b_options}</select>
+      </label>
+      <label>Metro C (optional)
+        <select name="metro_c" id="compare-metro-c">
+          <option value="">None</option>
+          {metro_options}
+        </select>
+      </label>
+      <button type="submit">Compare metros</button>
+    </form>
+    <div id="compare-results" class="compare-results" hidden></div>
+  </section>
+  <section class="section">
+    <h2>Equivalent salary</h2>
+    <p>Optional calculator: If you make $X in Metro A, the OEWS median ratio in Metro B is $Y. This uses published annual medians for the selected occupation. It is an occupational wage ratio, not a cost-of-living index, and it does not adjust for housing, taxes, or prices.</p>
+    <form id="equiv-form" class="compare-form">
+      <label>Your annual salary in metro A
+        <input type="number" name="salary" id="equiv-salary" min="1" step="1" inputmode="decimal" placeholder="e.g. 120000">
+      </label>
+      <button type="submit">Calculate equivalent</button>
+    </form>
+    <div id="equiv-results" class="compare-results" hidden></div>
+  </section>
+  <section class="section">
+    <h2>How to read the comparison</h2>
+    <p>{e(CITATION)} Wage-and-salary workers only. Hourly wages stay blank when OEWS publishes the occupation annual-only. Do not treat a blank as zero, and do not fill a suppressed cell from another metro.</p>
+    <p class="muted">{e(ADVICE)}</p>
+    {self.ad_slot()}
+  </section>
+  {faq_section(faqs)}
+</div>
+"""
+        self.write(
+            "compare/oews-may2025.json",
+            json.dumps(self.compare_payload(), indent=2) + "\n",
+            index=False,
+        )
+        self.page(
+            f"Compare metro salaries — OEWS {PERIOD} — {SITE_NAME}",
+            body,
+            f"Compare official BLS OEWS {PERIOD} wages for 25 occupations across 2–3 of {len(self.metros)} US metros. Occupational wage ratios only; not a cost-of-living index.",
+            "compare/index.html",
+            f"{SITE_URL}/compare/",
+            current="compare",
+            json_ld=[crumb_ld, faq_ld(faqs)],
+            extra_scripts='<script src="/static/compare.js" defer></script>',
         )
 
     def build_robots(self) -> None:
@@ -1393,7 +1549,7 @@ class Site:
 
 > US occupational wages by metro, from BLS OEWS {PERIOD}.
 
-WageGrid is a static slice: Austin, Chicago, and Seattle × {len(self.occupations)} occupations. Every wage is an official OEWS estimate. Suppressed cells are blank. OEWS covers wage-and-salary workers and excludes the self-employed.
+WageGrid is a static slice: {len(self.metros)} metros × {len(self.occupations)} occupations. Every wage is an official OEWS estimate. Suppressed cells are blank. OEWS covers wage-and-salary workers and excludes the self-employed.
 
 Citation: {CITATION}
 Survey: {BLS_OES}
@@ -1406,6 +1562,7 @@ Survey: {BLS_OES}
 - [About / methodology]({SITE_URL}/about/)
 - [Metros]({SITE_URL}/metros/)
 - [Occupations]({SITE_URL}/occupations/)
+- [Compare metros]({SITE_URL}/compare/)
 
 ## Metro hubs
 
@@ -1480,6 +1637,7 @@ The list below is every occupation in the catalog, in catalog order, not a searc
         self.build_not_found()
         self.build_metro_index()
         self.build_occ_index()
+        self.build_compare()
         for metro in self.metros:
             self.build_metro(metro)
         for occ in self.occupations:
