@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compare metro salaries — OEWS May 2025 — WageGrid</title>
+  <meta name="description" content="Compare official BLS OEWS May 2025 wages for 25 occupations across 2–3 of 20 US metros. Occupational wage ratios only; not a cost-of-living index.">
+  <link rel="canonical" href="https://wagegrid.pages.dev/compare/">
+  <meta property="og:site_name" content="WageGrid">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Compare metro salaries — OEWS May 2025 — WageGrid">
+  <meta property="og:description" content="Compare official BLS OEWS May 2025 wages for 25 occupations across 2–3 of 20 US metros. Occupational wage ratios only; not a cost-of-living index.">
+  <meta property="og:url" content="https://wagegrid.pages.dev/compare/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Compare metro salaries — OEWS May 2025 — WageGrid">
+  <meta name="twitter:description" content="Compare official BLS OEWS May 2025 wages for 25 occupations across 2–3 of 20 US metros. Occupational wage ratios only; not a cost-of-living index.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://wagegrid.pages.dev/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Compare",
+        "item": "https://wagegrid.pages.dev/compare/"
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What does the metro salary comparison tool show?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It compares published BLS OEWS May 2025 median and mean wages, employment, and location quotients for one occupation across two or three WageGrid metros. Percent differences use published annual medians only."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is the equivalent salary a cost-of-living adjustment?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. If you enter a salary in metro A, the tool multiplies it by the ratio of published OEWS annual medians in metro B versus metro A for the same occupation. That is an occupational wage ratio, not a cost-of-living index."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is this legal or career advice?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "These figures are informational republications of BLS OEWS. They are not legal, career, or hiring advice. Cite BLS OEWS when quoting a wage."
+        }
+      }
+    ]
+  }
+]
+</script>
+  <script src="/static/compare.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header__bar">
+      <a class="wordmark" href="/">
+        <img class="wordmark__mark" src="/static/favicon.svg" alt="">
+        <span>WageGrid</span>
+      </a>
+      <nav class="nav" aria-label="Primary"><a href="/">Home</a><a href="/metros/">Metros</a><a href="/occupations/">Occupations</a><a href="/compare/" aria-current="page">Compare</a><a href="/about/">About</a></nav>
+    </div>
+  </header>
+  <main id="content" tabindex="-1">
+
+<div class="wrap">
+  <header class="page-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Compare</span></nav>
+    <p class="kicker">BLS OEWS · May 2025</p>
+    <h1>Interactive metro salary comparison</h1>
+    <p class="lede answer">Compare published OEWS May 2025 wages for any of the 25 WageGrid occupations across two or three of 20 metros. Blank cells are BLS suppressions.</p>
+    <p class="source-line">Source: U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics, May 2025. <a href="https://www.bls.gov/oes/">bls.gov/oes</a>. These figures are informational republications of BLS OEWS. They are not legal, career, or hiring advice.</p>
+  </header>
+  <section class="section">
+    <form id="compare-form" class="compare-form">
+      <label>Occupation
+        <select name="occupation" id="compare-occupation"><option value="software-developers">Software developers (15-1252)</option><option value="registered-nurses">Registered nurses (29-1141)</option><option value="accountants-and-auditors">Accountants (13-2011)</option><option value="electricians">Electricians (47-2111)</option><option value="plumbers-pipefitters-and-steamfitters">Plumbers (47-2152)</option><option value="heavy-and-tractor-trailer-truck-drivers">Truck drivers (53-3032)</option><option value="retail-supervisors">Retail supervisors (41-1011)</option><option value="marketing-managers">Marketing managers (11-2021)</option><option value="data-scientists">Data scientists (15-2051)</option><option value="civil-engineers">Civil engineers (17-2051)</option><option value="elementary-school-teachers">Elementary teachers (25-2021)</option><option value="police-and-sheriffs-patrol-officers">Police officers (33-3051)</option><option value="chefs-and-head-cooks">Chefs (35-1011)</option><option value="bartenders">Bartenders (35-3011)</option><option value="construction-laborers">Construction laborers (47-2061)</option><option value="hvac-mechanics-and-installers">HVAC technicians (49-9021)</option><option value="dental-hygienists">Dental hygienists (29-1292)</option><option value="physical-therapists">Physical therapists (29-1123)</option><option value="web-developers">Web developers (15-1254)</option><option value="financial-and-investment-analysts">Financial analysts (13-2051)</option><option value="management-analysts">Management analysts (13-1111)</option><option value="graphic-designers">Graphic designers (27-1024)</option><option value="child-family-and-school-social-workers">Social workers (21-1021)</option><option value="carpenters">Carpenters (47-2031)</option><option value="medical-assistants">Medical assistants (31-9092)</option></select>
+      </label>
+      <label>Metro A (baseline)
+        <select name="metro_a" id="compare-metro-a"><option value="austin-round-rock-san-marcos-tx">Austin</option><option value="chicago-naperville-elgin-il-in">Chicago</option><option value="seattle-tacoma-bellevue-wa">Seattle</option><option value="new-york-newark-jersey-city-ny-nj">New York</option><option value="los-angeles-long-beach-anaheim-ca">Los Angeles</option><option value="san-francisco-oakland-fremont-ca">San Francisco</option><option value="san-jose-sunnyvale-santa-clara-ca">San Jose</option><option value="dallas-fort-worth-arlington-tx">Dallas</option><option value="houston-pasadena-the-woodlands-tx">Houston</option><option value="washington-arlington-alexandria-dc-va-md-wv">Washington</option><option value="boston-cambridge-newton-ma-nh">Boston</option><option value="atlanta-sandy-springs-roswell-ga">Atlanta</option><option value="miami-fort-lauderdale-west-palm-beach-fl">Miami</option><option value="phoenix-mesa-chandler-az">Phoenix</option><option value="denver-aurora-centennial-co">Denver</option><option value="philadelphia-camden-wilmington-pa-nj-de-md">Philadelphia</option><option value="minneapolis-st-paul-bloomington-mn-wi">Minneapolis</option><option value="san-diego-chula-vista-carlsbad-ca">San Diego</option><option value="raleigh-cary-nc">Raleigh</option><option value="charlotte-concord-gastonia-nc-sc">Charlotte</option></select>
+      </label>
+      <label>Metro B
+        <select name="metro_b" id="compare-metro-b"><option value="austin-round-rock-san-marcos-tx">Austin</option><option value="chicago-naperville-elgin-il-in" selected>Chicago</option><option value="seattle-tacoma-bellevue-wa">Seattle</option><option value="new-york-newark-jersey-city-ny-nj">New York</option><option value="los-angeles-long-beach-anaheim-ca">Los Angeles</option><option value="san-francisco-oakland-fremont-ca">San Francisco</option><option value="san-jose-sunnyvale-santa-clara-ca">San Jose</option><option value="dallas-fort-worth-arlington-tx">Dallas</option><option value="houston-pasadena-the-woodlands-tx">Houston</option><option value="washington-arlington-alexandria-dc-va-md-wv">Washington</option><option value="boston-cambridge-newton-ma-nh">Boston</option><option value="atlanta-sandy-springs-roswell-ga">Atlanta</option><option value="miami-fort-lauderdale-west-palm-beach-fl">Miami</option><option value="phoenix-mesa-chandler-az">Phoenix</option><option value="denver-aurora-centennial-co">Denver</option><option value="philadelphia-camden-wilmington-pa-nj-de-md">Philadelphia</option><option value="minneapolis-st-paul-bloomington-mn-wi">Minneapolis</option><option value="san-diego-chula-vista-carlsbad-ca">San Diego</option><option value="raleigh-cary-nc">Raleigh</option><option value="charlotte-concord-gastonia-nc-sc">Charlotte</option></select>
+      </label>
+      <label>Metro C (optional)
+        <select name="metro_c" id="compare-metro-c">
+          <option value="">None</option>
+          <option value="austin-round-rock-san-marcos-tx">Austin</option><option value="chicago-naperville-elgin-il-in">Chicago</option><option value="seattle-tacoma-bellevue-wa">Seattle</option><option value="new-york-newark-jersey-city-ny-nj">New York</option><option value="los-angeles-long-beach-anaheim-ca">Los Angeles</option><option value="san-francisco-oakland-fremont-ca">San Francisco</option><option value="san-jose-sunnyvale-santa-clara-ca">San Jose</option><option value="dallas-fort-worth-arlington-tx">Dallas</option><option value="houston-pasadena-the-woodlands-tx">Houston</option><option value="washington-arlington-alexandria-dc-va-md-wv">Washington</option><option value="boston-cambridge-newton-ma-nh">Boston</option><option value="atlanta-sandy-springs-roswell-ga">Atlanta</option><option value="miami-fort-lauderdale-west-palm-beach-fl">Miami</option><option value="phoenix-mesa-chandler-az">Phoenix</option><option value="denver-aurora-centennial-co">Denver</option><option value="philadelphia-camden-wilmington-pa-nj-de-md">Philadelphia</option><option value="minneapolis-st-paul-bloomington-mn-wi">Minneapolis</option><option value="san-diego-chula-vista-carlsbad-ca">San Diego</option><option value="raleigh-cary-nc">Raleigh</option><option value="charlotte-concord-gastonia-nc-sc">Charlotte</option>
+        </select>
+      </label>
+      <button type="submit">Compare metros</button>
+    </form>
+    <div id="compare-results" class="compare-results" hidden></div>
+  </section>
+  <section class="section">
+    <h2>Equivalent salary</h2>
+    <p>Optional calculator: If you make $X in Metro A, the OEWS median ratio in Metro B is $Y. This uses published annual medians for the selected occupation. It is an occupational wage ratio, not a cost-of-living index, and it does not adjust for housing, taxes, or prices.</p>
+    <form id="equiv-form" class="compare-form">
+      <label>Your annual salary in metro A
+        <input type="number" name="salary" id="equiv-salary" min="1" step="1" inputmode="decimal" placeholder="e.g. 120000">
+      </label>
+      <button type="submit">Calculate equivalent</button>
+    </form>
+    <div id="equiv-results" class="compare-results" hidden></div>
+  </section>
+  <section class="section">
+    <h2>How to read the comparison</h2>
+    <p>U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics, May 2025. Wage-and-salary workers only. Hourly wages stay blank when OEWS publishes the occupation annual-only. Do not treat a blank as zero, and do not fill a suppressed cell from another metro.</p>
+    <p class="muted">These figures are informational republications of BLS OEWS. They are not legal, career, or hiring advice.</p>
+
+<aside class="ad-slot" aria-label="Advertisement">
+  <p class="ad-slot__label">Advertisement</p>
+  <div class="ad-slot__box" data-ad="adsense-stub"></div>
+</aside>
+
+  </section>
+  <section class="section faq"><h2>Questions</h2><details><summary>What does the metro salary comparison tool show?</summary><p>It compares published BLS OEWS May 2025 median and mean wages, employment, and location quotients for one occupation across two or three WageGrid metros. Percent differences use published annual medians only.</p></details><details><summary>Is the equivalent salary a cost-of-living adjustment?</summary><p>No. If you enter a salary in metro A, the tool multiplies it by the ratio of published OEWS annual medians in metro B versus metro A for the same occupation. That is an occupational wage ratio, not a cost-of-living index.</p></details><details><summary>Is this legal or career advice?</summary><p>These figures are informational republications of BLS OEWS. They are not legal, career, or hiring advice. Cite BLS OEWS when quoting a wage.</p></details></section>
+</div>
+
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p class="cite">U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics, May 2025. WageGrid is not affiliated with BLS. Blank cells are BLS suppressions, not estimates.</p>
+      <p><a href="/about/">Methodology</a> · <a href="/llms.txt">llms.txt</a></p>
+    </div>
+  </footer>
+</body>
+</html>

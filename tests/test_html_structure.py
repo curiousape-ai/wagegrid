@@ -26,6 +26,7 @@ def page_url(path: Path) -> str:
 
 
 def resolve_internal(href: str) -> Path:
+    href = href.split("#", 1)[0].split("?", 1)[0]
     if href == "/":
         return DIST / "index.html"
     if href.startswith("/static/"):

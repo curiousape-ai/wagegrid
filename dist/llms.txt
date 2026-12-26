@@ -2,7 +2,7 @@
 
 > US occupational wages by metro, from BLS OEWS May 2025.
 
-WageGrid is a static slice: Austin, Chicago, and Seattle × 25 occupations. Every wage is an official OEWS estimate. Suppressed cells are blank. OEWS covers wage-and-salary workers and excludes the self-employed.
+WageGrid is a static slice: 20 metros × 25 occupations. Every wage is an official OEWS estimate. Suppressed cells are blank. OEWS covers wage-and-salary workers and excludes the self-employed.
 
 Citation: U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics, May 2025.
 Survey: https://www.bls.gov/oes/
@@ -15,12 +15,30 @@ These figures are informational republications of BLS OEWS. They are not legal, 
 - [About / methodology](https://wagegrid.pages.dev/about/)
 - [Metros](https://wagegrid.pages.dev/metros/)
 - [Occupations](https://wagegrid.pages.dev/occupations/)
+- [Compare metros](https://wagegrid.pages.dev/compare/)
 
 ## Metro hubs
 
 - [Austin-Round Rock-San Marcos, TX](https://wagegrid.pages.dev/metros/austin-round-rock-san-marcos-tx/) (OEWS area `12420`)
 - [Chicago-Naperville-Elgin, IL-IN](https://wagegrid.pages.dev/metros/chicago-naperville-elgin-il-in/) (OEWS area `16980`)
 - [Seattle-Tacoma-Bellevue, WA](https://wagegrid.pages.dev/metros/seattle-tacoma-bellevue-wa/) (OEWS area `42660`)
+- [New York-Newark-Jersey City, NY-NJ](https://wagegrid.pages.dev/metros/new-york-newark-jersey-city-ny-nj/) (OEWS area `35620`)
+- [Los Angeles-Long Beach-Anaheim, CA](https://wagegrid.pages.dev/metros/los-angeles-long-beach-anaheim-ca/) (OEWS area `31080`)
+- [San Francisco-Oakland-Fremont, CA](https://wagegrid.pages.dev/metros/san-francisco-oakland-fremont-ca/) (OEWS area `41860`)
+- [San Jose-Sunnyvale-Santa Clara, CA](https://wagegrid.pages.dev/metros/san-jose-sunnyvale-santa-clara-ca/) (OEWS area `41940`)
+- [Dallas-Fort Worth-Arlington, TX](https://wagegrid.pages.dev/metros/dallas-fort-worth-arlington-tx/) (OEWS area `19100`)
+- [Houston-Pasadena-The Woodlands, TX](https://wagegrid.pages.dev/metros/houston-pasadena-the-woodlands-tx/) (OEWS area `26420`)
+- [Washington-Arlington-Alexandria, DC-VA-MD-WV](https://wagegrid.pages.dev/metros/washington-arlington-alexandria-dc-va-md-wv/) (OEWS area `47900`)
+- [Boston-Cambridge-Newton, MA-NH](https://wagegrid.pages.dev/metros/boston-cambridge-newton-ma-nh/) (OEWS area `14460`)
+- [Atlanta-Sandy Springs-Roswell, GA](https://wagegrid.pages.dev/metros/atlanta-sandy-springs-roswell-ga/) (OEWS area `12060`)
+- [Miami-Fort Lauderdale-West Palm Beach, FL](https://wagegrid.pages.dev/metros/miami-fort-lauderdale-west-palm-beach-fl/) (OEWS area `33100`)
+- [Phoenix-Mesa-Chandler, AZ](https://wagegrid.pages.dev/metros/phoenix-mesa-chandler-az/) (OEWS area `38060`)
+- [Denver-Aurora-Centennial, CO](https://wagegrid.pages.dev/metros/denver-aurora-centennial-co/) (OEWS area `19740`)
+- [Philadelphia-Camden-Wilmington, PA-NJ-DE-MD](https://wagegrid.pages.dev/metros/philadelphia-camden-wilmington-pa-nj-de-md/) (OEWS area `37980`)
+- [Minneapolis-St. Paul-Bloomington, MN-WI](https://wagegrid.pages.dev/metros/minneapolis-st-paul-bloomington-mn-wi/) (OEWS area `33460`)
+- [San Diego-Chula Vista-Carlsbad, CA](https://wagegrid.pages.dev/metros/san-diego-chula-vista-carlsbad-ca/) (OEWS area `41740`)
+- [Raleigh-Cary, NC](https://wagegrid.pages.dev/metros/raleigh-cary-nc/) (OEWS area `39580`)
+- [Charlotte-Concord-Gastonia, NC-SC](https://wagegrid.pages.dev/metros/charlotte-concord-gastonia-nc-sc/) (OEWS area `16740`)
 
 ## Occupation hubs (catalog order)
 

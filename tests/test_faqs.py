@@ -55,10 +55,11 @@ class FaqTests(unittest.TestCase):
             scored.append((obs.get("annual_median"), metro, obs))
         faqs = build.occupation_faqs(occ, scored)
         ranking = faqs[0]["a"]
-        self.assertIn("Seattle-Tacoma-Bellevue, WA", ranking)
-        self.assertIn("$167,280", ranking)
+        self.assertIn("San Jose-Sunnyvale-Santa Clara, CA", ranking)
+        self.assertIn("$213,110", ranking)
         self.assertIn("Austin $134,120", ranking)
         self.assertIn("Chicago $134,380", ranking)
+        self.assertIn("Seattle $167,280", ranking)
 
     def test_missing_median_faq_does_not_invent_a_wage(self) -> None:
         metro = self.metros["austin-round-rock-san-marcos-tx"]

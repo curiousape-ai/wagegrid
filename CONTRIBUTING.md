@@ -42,6 +42,9 @@ python3 -m unittest discover -s tests -v
 
 HTML dollar amounts must match a seed wage or a gap between two published
 annual medians. Teacher pages must omit hourly wages when OEWS withholds them.
+The `/compare/` tool reads `dist/compare/oews-may2025.json`, which is a
+straight export of the seed. Equivalent-salary results are occupational wage
+ratios, not a cost-of-living index.
 
 ## Data rules
 

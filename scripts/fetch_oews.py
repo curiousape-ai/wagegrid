@@ -268,12 +268,21 @@ def extract_from_zip(zip_path: Path, metros: list[dict], occupations: list[dict]
     }
 
     with zipfile.ZipFile(zip_path) as zfile:
-        xlsx_name = next(
-            (n for n in zfile.namelist() if n.lower().endswith(".xlsx")),
-            None,
-        )
+        xlsx_names = [n for n in zfile.namelist() if n.lower().endswith(".xlsx")]
+        xlsx_name = next((n for n in xlsx_names if "msa" in Path(n).name.lower()), None)
+        if xlsx_name is None:
+            xlsx_name = next(
+                (
+                    n
+                    for n in xlsx_names
+                    if "bos" not in Path(n).name.lower()
+                    and "file_description" not in Path(n).name.lower()
+                ),
+                None,
+            )
         if not xlsx_name:
-            raise RuntimeError("No .xlsx inside OEWS zip")
+            raise RuntimeError("No metropolitan .xlsx inside OEWS zip")
+        print(f"Using workbook {xlsx_name}")
         xlsx_bytes = zfile.read(xlsx_name)
 
     with zipfile.ZipFile(io.BytesIO(xlsx_bytes)) as xlsx:
@@ -296,6 +305,12 @@ def extract_from_zip(zip_path: Path, metros: list[dict], occupations: list[dict]
                 if area.startswith("00") and len(area) == 7:
                     area = area[2:]
                 soc = str(record.get("soc", "")).strip()
+                naics = str(record.get("naics", "")).strip()
+                o_group = str(record.get("o_group", "")).strip().lower()
+                if naics and naics not in {"000000", "0"}:
+                    continue
+                if o_group and o_group not in {"detailed", "detail"}:
+                    continue
                 if area not in wanted_areas or soc not in wanted_socs:
                     continue
                 row = rows_by_key[(area, soc)]
@@ -455,8 +470,10 @@ def main() -> int:
             method = "BLS OEWS metropolitan workbook (oesm25ma.zip)"
             source_url = OEWS_ZIP_URLS[0]
             extra = (
-                "Parsed `oesm25ma.zip` from BLS special requests. The raw zip and "
-                "xlsx are gitignored; this seed is the committed slice."
+                "Parsed the May 2025 metropolitan workbook `MSA_M2025_dl.xlsx` from "
+                "official BLS `oesm25ma.zip` (https://www.bls.gov/oes/special.requests/oesm25ma.zip). "
+                "The raw zip and xlsx are gitignored; this seed is the committed slice. "
+                "Area codes and titles match the May 2025 OEWS metropolitan area definitions."
             )
         elif args.zip_only:
             print("Workbook download failed and --zip-only was set", file=sys.stderr)
