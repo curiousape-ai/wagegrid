@@ -41,6 +41,7 @@
   }
 ]
 </script>
+
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -50,7 +51,7 @@
         <img class="wordmark__mark" src="/static/favicon.svg" alt="">
         <span>WageGrid</span>
       </a>
-      <nav class="nav" aria-label="Primary"><a href="/">Home</a><a href="/metros/">Metros</a><a href="/occupations/">Occupations</a><a href="/about/" aria-current="page">About</a></nav>
+      <nav class="nav" aria-label="Primary"><a href="/">Home</a><a href="/metros/">Metros</a><a href="/occupations/">Occupations</a><a href="/compare/">Compare</a><a href="/about/" aria-current="page">About</a></nav>
     </div>
   </header>
   <main id="content" tabindex="-1">
@@ -60,13 +61,14 @@
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">About</span></nav>
     <p class="kicker">Methodology</p>
     <h1>About WageGrid: source and suppressions</h1>
-    <p class="lede">A static slice of BLS OEWS May 2025 for three metros and 25 occupations. Built to be cited, regenerated, and taken down if it does not earn attention.</p>
+    <p class="lede">A static slice of BLS OEWS May 2025 for 20 metros and 25 occupations. Built to be cited, regenerated, and taken down if it does not earn attention.</p>
+    <p>The <a href="/compare/">metro salary comparison tool</a> uses the same seed. Equivalent-salary results are occupational wage ratios from published OEWS medians, not a cost-of-living adjustment.</p>
   </header>
   <section class="section">
     <h2>BLS citation</h2>
     <p>U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics, May 2025.</p>
     <p>Survey home: <a href="https://www.bls.gov/oes/">bls.gov/oes</a>. Metropolitan tables and series: <a href="https://www.bls.gov/oes/tables.htm">bls.gov/oes/tables.htm</a>.</p>
-    <p>Retrieval method for this build: BLS Public Data API (OE metro series, May 2025). Seed retrieved 2026-09-05. WageGrid does not scrape job boards or invent wages.</p>
+    <p>Retrieval method for this build: BLS OEWS metropolitan workbook (oesm25ma.zip). Seed retrieved 2026-12-26. WageGrid does not scrape job boards or invent wages.</p>
     <p>WageGrid is an independent publication. It is not a BLS product and is not endorsed by the U.S. Department of Labor.</p>
   </section>
   <section class="section">
