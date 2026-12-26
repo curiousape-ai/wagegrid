@@ -29,6 +29,159 @@
       "short_name": "Seattle",
       "state": "WA",
       "aliases": ["seattle-wa", "seattle"]
+    },
+    {
+      "area_code": "35620",
+      "bls_area_code": "0035620",
+      "slug": "new-york-newark-jersey-city-ny-nj",
+      "name": "New York-Newark-Jersey City, NY-NJ",
+      "short_name": "New York",
+      "state": "NY-NJ",
+      "aliases": ["new-york-ny", "new-york", "nyc"]
+    },
+    {
+      "area_code": "31080",
+      "bls_area_code": "0031080",
+      "slug": "los-angeles-long-beach-anaheim-ca",
+      "name": "Los Angeles-Long Beach-Anaheim, CA",
+      "short_name": "Los Angeles",
+      "state": "CA",
+      "aliases": ["los-angeles-ca", "los-angeles", "la"]
+    },
+    {
+      "area_code": "41860",
+      "bls_area_code": "0041860",
+      "slug": "san-francisco-oakland-fremont-ca",
+      "name": "San Francisco-Oakland-Fremont, CA",
+      "short_name": "San Francisco",
+      "state": "CA",
+      "aliases": ["san-francisco-ca", "san-francisco", "sf"]
+    },
+    {
+      "area_code": "41940",
+      "bls_area_code": "0041940",
+      "slug": "san-jose-sunnyvale-santa-clara-ca",
+      "name": "San Jose-Sunnyvale-Santa Clara, CA",
+      "short_name": "San Jose",
+      "state": "CA",
+      "aliases": ["san-jose-ca", "san-jose"]
+    },
+    {
+      "area_code": "19100",
+      "bls_area_code": "0019100",
+      "slug": "dallas-fort-worth-arlington-tx",
+      "name": "Dallas-Fort Worth-Arlington, TX",
+      "short_name": "Dallas",
+      "state": "TX",
+      "aliases": ["dallas-tx", "dallas", "dallas-fort-worth"]
+    },
+    {
+      "area_code": "26420",
+      "bls_area_code": "0026420",
+      "slug": "houston-pasadena-the-woodlands-tx",
+      "name": "Houston-Pasadena-The Woodlands, TX",
+      "short_name": "Houston",
+      "state": "TX",
+      "aliases": ["houston-tx", "houston"]
+    },
+    {
+      "area_code": "47900",
+      "bls_area_code": "0047900",
+      "slug": "washington-arlington-alexandria-dc-va-md-wv",
+      "name": "Washington-Arlington-Alexandria, DC-VA-MD-WV",
+      "short_name": "Washington",
+      "state": "DC-VA-MD-WV",
+      "aliases": ["washington-dc", "washington", "dc"]
+    },
+    {
+      "area_code": "14460",
+      "bls_area_code": "0014460",
+      "slug": "boston-cambridge-newton-ma-nh",
+      "name": "Boston-Cambridge-Newton, MA-NH",
+      "short_name": "Boston",
+      "state": "MA-NH",
+      "aliases": ["boston-ma", "boston"]
+    },
+    {
+      "area_code": "12060",
+      "bls_area_code": "0012060",
+      "slug": "atlanta-sandy-springs-roswell-ga",
+      "name": "Atlanta-Sandy Springs-Roswell, GA",
+      "short_name": "Atlanta",
+      "state": "GA",
+      "aliases": ["atlanta-ga", "atlanta"]
+    },
+    {
+      "area_code": "33100",
+      "bls_area_code": "0033100",
+      "slug": "miami-fort-lauderdale-west-palm-beach-fl",
+      "name": "Miami-Fort Lauderdale-West Palm Beach, FL",
+      "short_name": "Miami",
+      "state": "FL",
+      "aliases": ["miami-fl", "miami"]
+    },
+    {
+      "area_code": "38060",
+      "bls_area_code": "0038060",
+      "slug": "phoenix-mesa-chandler-az",
+      "name": "Phoenix-Mesa-Chandler, AZ",
+      "short_name": "Phoenix",
+      "state": "AZ",
+      "aliases": ["phoenix-az", "phoenix"]
+    },
+    {
+      "area_code": "19740",
+      "bls_area_code": "0019740",
+      "slug": "denver-aurora-centennial-co",
+      "name": "Denver-Aurora-Centennial, CO",
+      "short_name": "Denver",
+      "state": "CO",
+      "aliases": ["denver-co", "denver"]
+    },
+    {
+      "area_code": "37980",
+      "bls_area_code": "0037980",
+      "slug": "philadelphia-camden-wilmington-pa-nj-de-md",
+      "name": "Philadelphia-Camden-Wilmington, PA-NJ-DE-MD",
+      "short_name": "Philadelphia",
+      "state": "PA-NJ-DE-MD",
+      "aliases": ["philadelphia-pa", "philadelphia"]
+    },
+    {
+      "area_code": "33460",
+      "bls_area_code": "0033460",
+      "slug": "minneapolis-st-paul-bloomington-mn-wi",
+      "name": "Minneapolis-St. Paul-Bloomington, MN-WI",
+      "short_name": "Minneapolis",
+      "state": "MN-WI",
+      "aliases": ["minneapolis-mn", "minneapolis"]
+    },
+    {
+      "area_code": "41740",
+      "bls_area_code": "0041740",
+      "slug": "san-diego-chula-vista-carlsbad-ca",
+      "name": "San Diego-Chula Vista-Carlsbad, CA",
+      "short_name": "San Diego",
+      "state": "CA",
+      "aliases": ["san-diego-ca", "san-diego"]
+    },
+    {
+      "area_code": "39580",
+      "bls_area_code": "0039580",
+      "slug": "raleigh-cary-nc",
+      "name": "Raleigh-Cary, NC",
+      "short_name": "Raleigh",
+      "state": "NC",
+      "aliases": ["raleigh-nc", "raleigh"]
+    },
+    {
+      "area_code": "16740",
+      "bls_area_code": "0016740",
+      "slug": "charlotte-concord-gastonia-nc-sc",
+      "name": "Charlotte-Concord-Gastonia, NC-SC",
+      "short_name": "Charlotte",
+      "state": "NC-SC",
+      "aliases": ["charlotte-nc", "charlotte"]
     }
   ]
 }
