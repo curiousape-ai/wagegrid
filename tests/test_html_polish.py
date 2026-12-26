@@ -61,6 +61,7 @@ class HtmlPolishTests(unittest.TestCase):
         self.assertIn('href="/metros/"', html)
         self.assertIn('href="/occupations/"', html)
         self.assertIn('href="/about/"', html)
+        self.assertIn('href="/compare/"', html)
 
 
 if __name__ == "__main__":

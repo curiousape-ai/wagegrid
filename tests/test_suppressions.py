@@ -37,19 +37,22 @@ class SuppressionTests(unittest.TestCase):
 
     def test_teacher_hourly_wages_are_unpublished_in_every_metro(self) -> None:
         rows = seed_rows()
-        for area in ("12420", "16980", "42660"):
-            row = rows[(area, "25-2021")]
+        from helpers import load_metros
+
+        for metro in load_metros():
+            row = rows[(metro["area_code"], "25-2021")]
             self.assertIsNone(row["hourly_mean"])
             self.assertIsNone(row["hourly_median"])
             self.assertIsNotNone(row["annual_median"])
             self.assertEqual(row["suppressed"], ["hourly_mean", "hourly_median"])
 
-    def test_non_teacher_rows_in_this_seed_have_hourly_wages(self) -> None:
+    def test_suppressed_wage_cells_stay_null(self) -> None:
         for row in load_seed()["observations"]:
-            if row["soc"] == "25-2021":
-                continue
-            self.assertIsNotNone(row["hourly_median"], row)
-            self.assertEqual(row["suppressed"], [])
+            for field in row["suppressed"]:
+                self.assertIsNone(row[field], row)
+            if row["soc"] != "25-2021" and not row["suppressed"]:
+                self.assertIsNotNone(row["hourly_median"], row)
+                self.assertIsNotNone(row["annual_median"], row)
 
 
 if __name__ == "__main__":

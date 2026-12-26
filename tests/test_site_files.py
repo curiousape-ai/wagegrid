@@ -27,7 +27,8 @@ class SiteFileTests(unittest.TestCase):
         locs = [node.text for node in tree.findall("sm:url/sm:loc", NS)]
         sitemap_paths = {loc.removeprefix(SITE) for loc in locs}
         self.assertEqual(sitemap_paths, html_urls)
-        self.assertEqual(len(locs), 107)
+        self.assertIn("/compare/", sitemap_paths)
+        self.assertGreaterEqual(len(locs), 400)
 
     def test_robots_allows_crawl_and_points_at_sitemap(self) -> None:
         text = (DIST / "robots.txt").read_text(encoding="utf-8")
@@ -56,6 +57,7 @@ class SiteFileTests(unittest.TestCase):
         self.assertIn("BLS OEWS May 2025", text)
         self.assertIn("https://www.bls.gov/oes/", text)
         self.assertIn("Do not invent wages", text)
+        self.assertIn("/compare/", text)
         for metro in load_metros():
             self.assertIn(f"{SITE}/metros/{metro['slug']}/", text)
             self.assertIn(metro["area_code"], text)
