@@ -7,12 +7,12 @@ May 2025 estimates. WageGrid is not affiliated with BLS.
 ## Retrieval
 
 - Period: May 2025 (published 2026)
-- Method: BLS Public Data API (OE metro series, May 2025)
-- Retrieved: 2026-09-05
+- Method: BLS OEWS metropolitan workbook (oesm25ma.zip)
+- Retrieved: 2026-12-26
 - Catalog: `catalog/metros.json` × `catalog/occupations.json`
 - Seed: `data/oews-may2025-seed.json`
 
-BLS workbook hosts blocked automated download from this environment, so the seed was built from official OE series IDs (`OEUM` + 7-digit area + `000000` + SOC + data type) for May 2025.
+Parsed the May 2025 metropolitan workbook `MSA_M2025_dl.xlsx` from official BLS `oesm25ma.zip` (https://www.bls.gov/oes/special.requests/oesm25ma.zip). The raw zip and xlsx are gitignored; this seed is the committed slice. Area codes and titles match the May 2025 OEWS metropolitan area definitions.
 
 ## Suppression
 
