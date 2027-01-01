@@ -95,6 +95,8 @@
     <p class="source-line">Source: U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics, May 2025. <a href="https://www.bls.gov/oes/">bls.gov/oes</a>. These figures are informational republications of BLS OEWS. They are not legal, career, or hiring advice.</p>
   </header>
   <section class="section">
+    <p id="compare-status" role="status"></p>
+    <noscript><p>Enable JavaScript to use the calculator, or browse the <a href="/metros/">metro pages</a> and <a href="/occupations/">occupation pages</a>.</p></noscript>
     <form id="compare-form" class="compare-form">
       <label>Occupation
         <select name="occupation" id="compare-occupation"><option value="software-developers">Software developers (15-1252)</option><option value="registered-nurses">Registered nurses (29-1141)</option><option value="accountants-and-auditors">Accountants (13-2011)</option><option value="electricians">Electricians (47-2111)</option><option value="plumbers-pipefitters-and-steamfitters">Plumbers (47-2152)</option><option value="heavy-and-tractor-trailer-truck-drivers">Truck drivers (53-3032)</option><option value="retail-supervisors">Retail supervisors (41-1011)</option><option value="marketing-managers">Marketing managers (11-2021)</option><option value="data-scientists">Data scientists (15-2051)</option><option value="civil-engineers">Civil engineers (17-2051)</option><option value="elementary-school-teachers">Elementary teachers (25-2021)</option><option value="police-and-sheriffs-patrol-officers">Police officers (33-3051)</option><option value="chefs-and-head-cooks">Chefs (35-1011)</option><option value="bartenders">Bartenders (35-3011)</option><option value="construction-laborers">Construction laborers (47-2061)</option><option value="hvac-mechanics-and-installers">HVAC technicians (49-9021)</option><option value="dental-hygienists">Dental hygienists (29-1292)</option><option value="physical-therapists">Physical therapists (29-1123)</option><option value="web-developers">Web developers (15-1254)</option><option value="financial-and-investment-analysts">Financial analysts (13-2051)</option><option value="management-analysts">Management analysts (13-1111)</option><option value="graphic-designers">Graphic designers (27-1024)</option><option value="child-family-and-school-social-workers">Social workers (21-1021)</option><option value="carpenters">Carpenters (47-2031)</option><option value="medical-assistants">Medical assistants (31-9092)</option></select>
@@ -111,7 +113,7 @@
           <option value="austin-round-rock-san-marcos-tx">Austin</option><option value="chicago-naperville-elgin-il-in">Chicago</option><option value="seattle-tacoma-bellevue-wa">Seattle</option><option value="new-york-newark-jersey-city-ny-nj">New York</option><option value="los-angeles-long-beach-anaheim-ca">Los Angeles</option><option value="san-francisco-oakland-fremont-ca">San Francisco</option><option value="san-jose-sunnyvale-santa-clara-ca">San Jose</option><option value="dallas-fort-worth-arlington-tx">Dallas</option><option value="houston-pasadena-the-woodlands-tx">Houston</option><option value="washington-arlington-alexandria-dc-va-md-wv">Washington</option><option value="boston-cambridge-newton-ma-nh">Boston</option><option value="atlanta-sandy-springs-roswell-ga">Atlanta</option><option value="miami-fort-lauderdale-west-palm-beach-fl">Miami</option><option value="phoenix-mesa-chandler-az">Phoenix</option><option value="denver-aurora-centennial-co">Denver</option><option value="philadelphia-camden-wilmington-pa-nj-de-md">Philadelphia</option><option value="minneapolis-st-paul-bloomington-mn-wi">Minneapolis</option><option value="san-diego-chula-vista-carlsbad-ca">San Diego</option><option value="raleigh-cary-nc">Raleigh</option><option value="charlotte-concord-gastonia-nc-sc">Charlotte</option>
         </select>
       </label>
-      <button type="submit">Compare metros</button>
+      <button type="submit" disabled>Compare metros</button>
     </form>
     <div id="compare-results" class="compare-results" hidden></div>
   </section>
@@ -120,11 +122,11 @@
     <p>Optional calculator: If you make $X in Metro A, the OEWS median ratio in Metro B is $Y. This uses published annual medians for the selected occupation. It is an occupational wage ratio, not a cost-of-living index, and it does not adjust for housing, taxes, or prices.</p>
     <form id="equiv-form" class="compare-form">
       <label>Your annual salary in metro A
-        <input type="number" name="salary" id="equiv-salary" min="1" step="1" inputmode="decimal" placeholder="e.g. 120000">
+        <input type="number" id="equiv-salary" min="1" max="9007199254740991" step="1" inputmode="numeric" required placeholder="e.g. 120000">
       </label>
-      <button type="submit">Calculate equivalent</button>
+      <button type="submit" disabled>Calculate equivalent</button>
     </form>
-    <div id="equiv-results" class="compare-results" hidden></div>
+    <div id="equiv-results" class="compare-results" role="status"></div>
   </section>
   <section class="section">
     <h2>How to read the comparison</h2>

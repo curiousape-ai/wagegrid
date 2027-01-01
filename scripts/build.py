@@ -1098,7 +1098,7 @@ class Site:
   </section>
   <section class="section">
     <h2>Other metros</h2>
-    <p><a href="/compare/">Compare {e(metro['short_name'])} with other metros</a> for any of the {len(self.occupations)} occupations.</p>
+    <p><a href="/compare/?metro={e(metro['slug'])}">Compare {e(metro['short_name'])} with other metros</a> for any of the {len(self.occupations)} occupations.</p>
     <ul class="related">{others}</ul>
   </section>
   {faq_section(faqs)}
@@ -1480,6 +1480,8 @@ class Site:
     {source_line()}
   </header>
   <section class="section">
+    <p id="compare-status" role="status"></p>
+    <noscript><p>Enable JavaScript to use the calculator, or browse the <a href="/metros/">metro pages</a> and <a href="/occupations/">occupation pages</a>.</p></noscript>
     <form id="compare-form" class="compare-form">
       <label>Occupation
         <select name="occupation" id="compare-occupation">{occ_options}</select>
@@ -1496,7 +1498,7 @@ class Site:
           {metro_options}
         </select>
       </label>
-      <button type="submit">Compare metros</button>
+      <button type="submit" disabled>Compare metros</button>
     </form>
     <div id="compare-results" class="compare-results" hidden></div>
   </section>
@@ -1505,11 +1507,11 @@ class Site:
     <p>Optional calculator: If you make $X in Metro A, the OEWS median ratio in Metro B is $Y. This uses published annual medians for the selected occupation. It is an occupational wage ratio, not a cost-of-living index, and it does not adjust for housing, taxes, or prices.</p>
     <form id="equiv-form" class="compare-form">
       <label>Your annual salary in metro A
-        <input type="number" name="salary" id="equiv-salary" min="1" step="1" inputmode="decimal" placeholder="e.g. 120000">
+        <input type="number" id="equiv-salary" min="1" max="9007199254740991" step="1" inputmode="numeric" required placeholder="e.g. 120000">
       </label>
-      <button type="submit">Calculate equivalent</button>
+      <button type="submit" disabled>Calculate equivalent</button>
     </form>
-    <div id="equiv-results" class="compare-results" hidden></div>
+    <div id="equiv-results" class="compare-results" role="status"></div>
   </section>
   <section class="section">
     <h2>How to read the comparison</h2>
