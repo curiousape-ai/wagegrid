@@ -3,10 +3,11 @@
   const DATA_URL = "/compare/oews-may2025.json";
 
   const form = document.getElementById("compare-form");
+  const status = document.getElementById("compare-status");
   const results = document.getElementById("compare-results");
   const equivForm = document.getElementById("equiv-form");
   const equivResults = document.getElementById("equiv-results");
-  if (!form || !results || !equivForm || !equivResults) {
+  if (!form || !status || !results || !equivForm || !equivResults) {
     return;
   }
 
@@ -16,6 +17,12 @@
     metroB: document.getElementById("compare-metro-b"),
     metroC: document.getElementById("compare-metro-c"),
   };
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    })[character]);
+  }
 
   function moneyHour(value) {
     return value == null ? BLANK : `$${Number(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -88,7 +95,6 @@
   }
 
   function clearEquivalent() {
-    equivResults.hidden = true;
     equivResults.innerHTML = "";
   }
 
@@ -96,8 +102,9 @@
     const occ = occBySlug(data, selects.occupation.value);
     const metros = selectedMetros(data);
     if (!occ || metros.length < 2) {
-      results.hidden = false;
-      results.innerHTML = "<p>Pick one occupation and at least two different metros.</p>";
+      results.hidden = true;
+      results.innerHTML = "";
+      status.textContent = "Pick one occupation and at least two different metros.";
       return;
     }
     const baseline = metros[0];
@@ -117,7 +124,7 @@
           ? `<td class="num">${moneyHour(obs.hourly_median)}</td><td class="num">${moneyHour(obs.hourly_mean)}</td>`
           : "";
         return `<tr>
-          <th scope="row"><a href="/metros/${metro.slug}/${occ.slug}/">${metro.short_name}</a><div class="muted">${metro.name}</div></th>
+          <th scope="row"><a href="/metros/${encodeURIComponent(metro.slug)}/${encodeURIComponent(occ.slug)}/">${escapeHtml(metro.short_name)}</a><div class="muted">${escapeHtml(metro.name)}</div></th>
           ${hourlyCells}
           <td class="num">${moneyYear(obs.annual_median)}</td>
           <td class="num">${moneyYear(obs.annual_mean)}</td>
@@ -131,12 +138,13 @@
       ? '<th class="num" scope="col">Hourly median</th><th class="num" scope="col">Hourly mean</th>'
       : "";
     const annualOnlyNote = !showHourly
-      ? `<p>${occ.title} is shown annual-only because OEWS did not publish hourly wages for the selected metros (or the occupation is typically annual-only). WageGrid does not convert annual pay to an hourly rate.</p>`
+      ? `<p>${escapeHtml(occ.title)} is shown annual-only because OEWS did not publish hourly wages for the selected metros (or the occupation is typically annual-only). WageGrid does not convert annual pay to an hourly rate.</p>`
       : "";
     results.hidden = false;
+    status.textContent = `Showing ${occ.short_title} wages for ${metros.map((metro) => metro.short_name).join(", ")}.`;
     results.innerHTML = `
-      <h2>${occ.short_title} in ${metros.map((metro) => metro.short_name).join(", ")}</h2>
-      <p class="table-caption">OEWS May 2025 ${occ.title} wages. Percent difference is vs ${baseline.short_name} annual median.</p>
+      <h2>${escapeHtml(occ.short_title)} in ${metros.map((metro) => escapeHtml(metro.short_name)).join(", ")}</h2>
+      <p class="table-caption">OEWS May 2025 ${escapeHtml(occ.title)} wages. Percent difference is vs ${escapeHtml(baseline.short_name)} annual median.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Metro salary comparison">
         <table>
           <thead>
@@ -145,7 +153,7 @@
               ${hourlyHeads}
               <th class="num" scope="col">Annual median</th>
               <th class="num" scope="col">Annual mean</th>
-              <th class="num" scope="col">% vs ${baseline.short_name}</th>
+              <th class="num" scope="col">% vs ${escapeHtml(baseline.short_name)}</th>
               <th class="num" scope="col">Employment</th>
               <th class="num" scope="col">LQ</th>
             </tr>
@@ -154,7 +162,7 @@
         </table>
       </div>
       ${annualOnlyNote}
-      <p class="muted">Percent differences use published annual medians only and stay blank if either median is unpublished. ${data.citation}</p>
+      <p class="muted">Percent differences use published annual medians only and stay blank if either median is unpublished. ${escapeHtml(data.citation)}</p>
     `;
   }
 
@@ -162,32 +170,39 @@
     const occ = occBySlug(data, selects.occupation.value);
     const metros = selectedMetros(data);
     const salary = Number(document.getElementById("equiv-salary").value);
-    equivResults.hidden = false;
-    if (!occ || metros.length < 2 || !Number.isFinite(salary) || salary <= 0) {
-      equivResults.innerHTML = "<p>Enter a salary and compare at least two metros first.</p>";
+    if (!occ || metros.length < 2) {
+      equivResults.textContent = "Select at least two different metros first.";
+      return;
+    }
+    if (!Number.isSafeInteger(salary) || salary <= 0) {
+      equivResults.textContent = "Enter a positive annual salary in whole US dollars.";
       return;
     }
     const from = metros[0];
     const fromObs = observation(data, from, occ);
-    if (!fromObs || fromObs.annual_median == null) {
-      equivResults.innerHTML = `<p>OEWS does not publish an annual median for ${occ.title} in ${from.name}, so WageGrid does not compute an equivalent salary.</p>`;
+    if (!fromObs || !(fromObs.annual_median > 0)) {
+      equivResults.innerHTML = `<p>OEWS does not publish an annual median for ${escapeHtml(occ.title)} in ${escapeHtml(from.name)}, so WageGrid does not compute an equivalent salary.</p>`;
       return;
     }
     const items = metros.slice(1).map((metro) => {
       const obs = observation(data, metro, occ);
-      if (!obs || obs.annual_median == null) {
-        return `<li>${metro.short_name}: annual median not published, so no equivalent salary is shown.</li>`;
+      if (!obs || !(obs.annual_median > 0)) {
+        return `<li>${escapeHtml(metro.short_name)}: annual median not published, so no equivalent salary is shown.</li>`;
       }
       const equivalent = salary * (Number(obs.annual_median) / Number(fromObs.annual_median));
-      return `<li>If you make ${moneyYear(salary)} in ${from.short_name}, the OEWS median ratio in ${metro.short_name} is ${moneyYear(equivalent)}.</li>`;
+      if (!Number.isSafeInteger(Math.round(equivalent))) {
+        return `<li>${escapeHtml(metro.short_name)}: the equivalent exceeds the supported range.</li>`;
+      }
+      return `<li>If you make ${moneyYear(salary)} in ${escapeHtml(from.short_name)}, the OEWS median ratio in ${escapeHtml(metro.short_name)} is ${moneyYear(equivalent)}.</li>`;
     });
     equivResults.innerHTML = `
-      <p>Occupational wage ratio for ${occ.title}, using published OEWS May 2025 annual medians. This is not a cost-of-living index.</p>
+      <p>Occupational wage ratio for ${escapeHtml(occ.title)}, using published OEWS May 2025 annual medians. This is not a cost-of-living index.</p>
       <ul>${items.join("")}</ul>
-      <p class="muted">${data.citation}</p>
+      <p class="muted">${escapeHtml(data.citation)}</p>
     `;
   }
 
+  status.textContent = "Loading comparison data…";
   fetch(DATA_URL)
     .then((response) => {
       if (!response.ok) {
@@ -213,9 +228,11 @@
         renderEquivalent(data);
       });
       renderCompare(data);
+      form.querySelector("button").disabled = false;
+      equivForm.querySelector("button").disabled = false;
     })
     .catch(() => {
-      results.hidden = false;
-      results.innerHTML = "<p>Comparison data could not be loaded. Open a metro or occupation page instead.</p>";
+      results.hidden = true;
+      status.innerHTML = 'Comparison data could not be loaded. Browse the <a href="/metros/">metro pages</a> or <a href="/occupations/">occupation pages</a>.';
     });
 })();

@@ -73,7 +73,7 @@ class CompareToolTests(unittest.TestCase):
             DIST / "metros" / "austin-round-rock-san-marcos-tx" / "software-developers" / "index.html"
         ).read_text(encoding="utf-8")
         self.assertIn('href="/compare/"', home)
-        self.assertIn("/compare/", metro)
+        self.assertIn('href="/compare/?metro=austin-round-rock-san-marcos-tx"', metro)
         self.assertIn("/compare/?occupation=software-developers", occupation)
         self.assertIn("/compare/?occupation=software-developers", pair)
         self.assertIn("$134,120", pair)
