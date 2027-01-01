@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import math
 import os
 import re
 import shutil
@@ -32,6 +33,11 @@ ADVICE = (
     "They are not legal, career, or hiring advice."
 )
 # Catalog order, not a search ranking or invented volume.
+
+WAGE_FIELDS = (
+    "employment", "hourly_mean", "annual_mean", "hourly_median", "annual_median",
+    "employment_per_1000", "location_quotient",
+)
 
 RELATED_GROUPS = (
     ("15-1252", "15-2051", "15-1254", "27-1024"),
@@ -433,7 +439,28 @@ class Site:
         self.occupations = load_json(CATALOG / "occupations.json")["occupations"]
         seed = load_json(DATA / "oews-may2025-seed.json")
         self.source = seed["source"]
-        self.rows = {(r["area_code"], r["soc"]): r for r in seed["observations"]}
+        if self.source.get("period") != PERIOD or self.source.get("citation") != CITATION:
+            raise SystemExit(f"Seed source must match the {PERIOD} OEWS citation")
+        self.rows = {}
+        for row in seed["observations"]:
+            key = (row["area_code"], row["soc"])
+            label = "/".join(key)
+            if key in self.rows:
+                raise SystemExit(f"Duplicate seed observation: {label}")
+            missing = []
+            for field in WAGE_FIELDS:
+                if field not in row:
+                    raise SystemExit(f"Missing {field} in seed observation {label}")
+                value = row[field]
+                if value is None:
+                    missing.append(field)
+                elif (type(value) not in (int, float) or not math.isfinite(value)
+                      or value < 0 or (field == "annual_median" and value == 0)):
+                    raise SystemExit(f"Invalid {field} in seed observation {label}")
+            suppressed = row.get("suppressed")
+            if not isinstance(suppressed, list) or sorted(suppressed, key=str) != sorted(missing):
+                raise SystemExit(f"Inconsistent suppressions in seed observation {label}")
+            self.rows[key] = row
         self.metro_by_slug = {m["slug"]: m for m in self.metros}
         self.occ_by_slug = {o["slug"]: o for o in self.occupations}
         self.pages: list[str] = []
@@ -1736,6 +1763,7 @@ def main(argv: list[str] | None = None) -> int:
         DATA / "oews-may2025-seed.json",
         SRC_STATIC / "styles.css",
         SRC_STATIC / "favicon.svg",
+        SRC_STATIC / "compare.js",
     ):
         if not required.is_file():
             print(f"Missing required file: {required}", file=sys.stderr)
