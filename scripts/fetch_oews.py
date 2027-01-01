@@ -11,6 +11,8 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import math
+import posixpath
 import re
 import ssl
 import sys
@@ -97,6 +99,8 @@ def parse_number(value: object) -> float | int | None:
         number = float(text)
     except ValueError:
         return None
+    if not math.isfinite(number) or number < 0:
+        return None
     if number.is_integer() and abs(number) >= 1:
         return int(number)
     return number
@@ -150,7 +154,7 @@ def parse_series_id(sid: str) -> tuple[str, str, str] | None:
 
 def download_zip(dest: Path) -> Path | None:
     dest.parent.mkdir(parents=True, exist_ok=True)
-    if dest.exists() and dest.stat().st_size > 1000:
+    if dest.exists() and zipfile.is_zipfile(dest):
         return dest
     for url in OEWS_ZIP_URLS:
         try:
@@ -158,7 +162,7 @@ def download_zip(dest: Path) -> Path | None:
         except (urllib.error.URLError, TimeoutError) as exc:
             print(f"zip download failed ({url}): {exc}", file=sys.stderr)
             continue
-        if blob[:2] != b"PK":
+        if not zipfile.is_zipfile(io.BytesIO(blob)):
             print(f"zip download was not a zip ({url})", file=sys.stderr)
             continue
         dest.write_bytes(blob)
@@ -230,7 +234,7 @@ def workbook_sheet_paths(zfile: zipfile.ZipFile) -> list[tuple[str, str]]:
             "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
         )
         target = rel_map.get(rel_id, "")
-        path = target[3:] if target.startswith("/") else f"xl/{target.lstrip('./')}"
+        path = target.lstrip("/") if target.startswith("/") else posixpath.normpath(f"xl/{target}")
         sheets.append((name, path))
     return sheets
 
@@ -373,9 +377,13 @@ def fetch_via_api(
             else:
                 raise
         if result.get("status") != "REQUEST_SUCCEEDED":
-            raise RuntimeError(f"BLS API error: {result}")
+            raise RuntimeError(f"BLS API rejected batch {i // batch_size + 1}; check the API key and request limits")
+        requested = set(chunk)
         for item in result.get("Results", {}).get("series", []):
-            parsed = parse_series_id(item["seriesID"])
+            sid = item.get("seriesID")
+            if sid not in requested:
+                continue
+            parsed = parse_series_id(sid)
             if not parsed:
                 continue
             area7, soc, dtype = parsed
@@ -393,6 +401,20 @@ def fetch_via_api(
     for row in rows_by_key.values():
         mark_suppressed(row)
     return [rows_by_key[(m["area_code"], o["soc"])] for m in metros for o in occupations]
+
+
+def require_wage_coverage(observations: list[dict], metros: list[dict], occupations: list[dict]) -> None:
+    """Reject a refresh that would erase annual wages for an entire catalog entry."""
+    published = [
+        row for row in observations
+        if row["annual_mean"] is not None or row["annual_median"] is not None
+    ]
+    covered_areas = {row["area_code"] for row in published}
+    covered_socs = {row["soc"] for row in published}
+    missing = [m["area_code"] for m in metros if m["area_code"] not in covered_areas]
+    missing.extend(o["soc"] for o in occupations if o["soc"] not in covered_socs)
+    if missing:
+        raise RuntimeError("No published annual wages for catalog codes: " + ", ".join(missing))
 
 
 def write_source(method: str, extra: str) -> None:
@@ -446,13 +468,14 @@ def write_seed(observations: list[dict], method: str, source_url: str) -> None:
         "observations": observations,
     }
     DATA.mkdir(parents=True, exist_ok=True)
-    SEED_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    SEED_PATH.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--api-only", action="store_true", help="Skip the workbook download")
-    parser.add_argument("--zip-only", action="store_true", help="Fail if the workbook is unavailable")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--api-only", action="store_true", help="Skip the workbook download")
+    mode.add_argument("--zip-only", action="store_true", help="Fail if the workbook is unavailable")
     parser.add_argument("--api-key", default=None, help="Optional BLS Public Data API key")
     args = parser.parse_args()
 
@@ -466,7 +489,15 @@ def main() -> int:
         zip_path = download_zip(RAW / "oesm25ma.zip")
         if zip_path:
             print(f"Parsing {zip_path}")
-            observations = extract_from_zip(zip_path, metros, occupations)
+            try:
+                rows = extract_from_zip(zip_path, metros, occupations)
+                require_wage_coverage(rows, metros, occupations)
+            except (RuntimeError, zipfile.BadZipFile, ET.ParseError, KeyError, ValueError, IndexError) as exc:
+                print(f"Could not read OEWS workbook: {exc}", file=sys.stderr)
+                if args.zip_only:
+                    return 1
+            else:
+                observations = rows
             method = "BLS OEWS metropolitan workbook (oesm25ma.zip)"
             source_url = OEWS_ZIP_URLS[0]
             extra = (
@@ -481,11 +512,16 @@ def main() -> int:
 
     if observations is None:
         print("Falling back to BLS Public Data API")
-        observations = fetch_via_api(metros, occupations, api_key=args.api_key)
+        try:
+            observations = fetch_via_api(metros, occupations, api_key=args.api_key)
+            require_wage_coverage(observations, metros, occupations)
+        except (RuntimeError, urllib.error.URLError, TimeoutError, ValueError) as exc:
+            print(f"OEWS API refresh failed: {exc}", file=sys.stderr)
+            return 1
         method = "BLS Public Data API (OE metro series, May 2025)"
         source_url = BLS_API_URL
         extra = (
-            "BLS workbook hosts blocked automated download from this environment, "
+            "The workbook was skipped or unavailable, "
             "so the seed was built from official OE series IDs "
             "(`OEUM` + 7-digit area + `000000` + SOC + data type) for May 2025."
         )
