@@ -37,7 +37,9 @@ metro, from the mean, or from a percentile that is not in the seed.
 ## Tests
 
 ```bash
+python3 scripts/build.py
 python3 -m unittest discover -s tests -v
+node --test tests/compare.test.cjs
 ```
 
 HTML dollar amounts must match a seed wage or a gap between two published
